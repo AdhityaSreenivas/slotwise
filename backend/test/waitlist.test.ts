@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Booking, SlotClaim } from '../src/modules/bookings/model.js';
 import { Notification } from '../src/modules/notifications/model.js';
-import { expireOffers, offerFreeSlots } from '../src/modules/waitlist/offers.js';
 import {
   at,
   book,
@@ -107,8 +106,7 @@ describe('offers', () => {
     travelTo(0, '09:10');
     const late = await accept(first);
     expect([late.status, codeOf(late)]).toEqual([410, 'OFFER_EXPIRED']);
-    expect(await expireOffers(new Date())).toBe(1);
-    expect(await offerFreeSlots(new Date())).toBe(1);
+    // That same request already handed the slot on.
     expect((await entryOf(first)).status).toBe('expired');
     expect(await entryOf(second)).toMatchObject({
       status: 'offered',
