@@ -80,7 +80,18 @@ test('admin sees affected bookings before blocking', async ({ page }) => {
 test('no sideways scroll and no serious axe issues on any route', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page, 'Admin');
-  const routes = ['/', '/login', '/register', '/app', '/r/r1', '/me', '/alerts', '/profile'];
+  const routes = [
+    '/',
+    '/login',
+    '/register',
+    '/app',
+    '/r/r1',
+    '/me',
+    '/alerts',
+    '/profile',
+    '/waitlist',
+    '/bookings/b1',
+  ];
   const problems: string[] = [];
   for (const route of [...routes, '/staff', '/admin', '/missing']) {
     await page.goto(route);

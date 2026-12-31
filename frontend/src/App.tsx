@@ -70,6 +70,18 @@ export default function App() {
             </Guard>
           }
         />
+        {/* Notification links from the backend. */}
+        {['/bookings/:id', '/waitlist'].map((path) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Guard>
+                <Me />
+              </Guard>
+            }
+          />
+        ))}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
