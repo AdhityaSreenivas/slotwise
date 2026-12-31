@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Booking } from '../api/schemas';
 import { countdown, dayLabel, time } from '../lib/time';
@@ -40,6 +40,7 @@ export default function Ticket({
   fresh?: boolean;
   children?: ReactNode;
 }) {
+  const reduce = useReducedMotion();
   return (
     <motion.article
       layoutId={fresh ? 'ticket' : undefined}
@@ -63,7 +64,7 @@ export default function Ticket({
               strokeLinecap="round"
               strokeLinejoin="round"
               className="stroke-deep"
-              initial={{ pathLength: 0 }}
+              initial={{ pathLength: reduce ? 1 : 0 }}
               animate={{ pathLength: 1 }}
               transition={{ duration: 0.4, ease: outExpo }}
             />

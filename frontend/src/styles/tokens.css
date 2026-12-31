@@ -168,3 +168,11 @@ h3 {
     transform: none !important;
   }
 }
+
+/* Phones: hover has no meaning, so a press tints as well as shrinks. */
+@media (hover: none) {
+  button:active:not(:disabled),
+  main a:active {
+    filter: brightness(0.94);
+  }
+}
