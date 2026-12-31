@@ -8,6 +8,7 @@ import { logger } from './lib/logger.js';
 import { writeLimiter } from './lib/rate-limit.js';
 import { authenticate } from './modules/auth/middleware.js';
 import { authRoutes } from './modules/auth/routes.js';
+import { bookingRoutes } from './modules/bookings/routes.js';
 import { resourceRoutes } from './modules/resources/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
 
@@ -35,6 +36,7 @@ export function createApp(): Express {
   api.use('/auth', authenticate, authRoutes());
   api.use(authenticate, writeLimiter());
   api.use('/resources', resourceRoutes);
+  api.use('/bookings', bookingRoutes);
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);
