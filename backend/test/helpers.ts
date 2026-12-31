@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 import { createApp } from '../src/app.js';
 import { User, type Role, type UserFields } from '../src/modules/auth/model.js';
 import { signToken } from '../src/modules/auth/service.js';
-import { Resource, type ResourceFields } from '../src/modules/resources/model.js';
+import { Resource, type ResourceDoc, type ResourceFields } from '../src/modules/resources/model.js';
 
 let counter = 0;
 
@@ -58,3 +58,29 @@ export const at = (day: number, time: string) =>
 
 /** Moves the clock of the server under test. */
 export const travelTo = (day: number, time: string) => vi.setSystemTime(new Date(at(day, time)));
+
+export interface BookingBody {
+  booking: { id: string; status: string; start: string; userName: string; checkInClosesAt: string };
+  strikeAdded?: boolean;
+}
+
+/** Books and fails loudly when that did not work. Times are campus times, one slot by default. */
+export async function book(
+  user: TestUser,
+  resource: ResourceDoc,
+  day: number,
+  from: string,
+  to?: string,
+) {
+  const start = at(day, from);
+  const end = to
+    ? at(day, to)
+    : new Date(Date.parse(start) + resource.slotMinutes * 60_000).toISOString();
+  const res = await client().post('/bookings', user, {
+    resourceId: resource.id as string,
+    start,
+    end,
+  });
+  if (res.status !== 201) throw new Error(`booking failed: ${JSON.stringify(res.body)}`);
+  return (res.body as BookingBody).booking;
+}
