@@ -115,3 +115,56 @@ h3 {
     opacity: 0;
   }
 }
+
+.drift {
+  animation: drift 8s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: perspective(900px) rotateX(-2deg) rotateY(-2deg);
+  }
+  to {
+    transform: perspective(900px) rotateX(2deg) rotateY(2deg);
+  }
+}
+.tile-mark {
+  animation: fade 0.32s ease-out;
+}
+.ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border-radius: 50%;
+  background: var(--color-card);
+  opacity: 0;
+  animation: ripple 0.45s ease-out;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.6;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .ripple {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    transition-duration: 0.01ms !important;
+  }
+  button:active,
+  a:active {
+    scale: 1 !important;
+    transform: none !important;
+  }
+}

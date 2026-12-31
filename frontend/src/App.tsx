@@ -1,8 +1,9 @@
-import { lazy } from 'react';
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { BellButton, OfferBanner } from './components/Alerts';
 import Layout, { Guard } from './components/Layout';
 
+const Landing = lazy(() => import('./pages/Landing'));
 const AuthPage = lazy(() => import('./pages/Auth'));
 const Browse = lazy(() => import('./pages/Browse'));
 const ResourcePage = lazy(() => import('./pages/Resource'));
@@ -16,6 +17,14 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 export default function App() {
   return (
     <Routes>
+      <Route
+        path="/"
+        element={
+          <Suspense fallback={<div className="min-h-svh bg-night" />}>
+            <Landing />
+          </Suspense>
+        }
+      />
       <Route element={<Layout header={<BellButton />} banner={<OfferBanner />} />}>
         <Route
           path="/alerts"
