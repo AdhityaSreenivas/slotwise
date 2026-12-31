@@ -59,7 +59,6 @@ export default function SlotGrid({
               type="button"
               tabIndex={i === active ? 0 : -1}
               aria-disabled={!can}
-              aria-label={`${time(s.start)}, ${words[s.status]}`}
               data-status={s.status}
               onFocus={() => setCursor(i)}
               onClick={() => can && onPick(s)}

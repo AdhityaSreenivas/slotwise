@@ -148,7 +148,7 @@ export default function Me() {
           </Link>
         </Empty>
       )}
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {bookings.data?.map((b) => {
           const open = now >= Date.parse(b.checkInOpensAt) && now <= Date.parse(b.checkInClosesAt);
           return (

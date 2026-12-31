@@ -224,7 +224,7 @@ export default function Landing() {
 
         <Section>
           <h2 className="mb-6 text-3xl">How it works</h2>
-          <ol className="steps grid gap-4 md:grid-cols-3">
+          <ol className="steps grid grid-cols-1 gap-4 md:grid-cols-3">
             {steps.map(([title, number, text]) => (
               <li key={title} className="step rounded-2xl border border-haze bg-card p-5">
                 <span className="count font-mono text-5xl text-violet">{number}</span>
@@ -243,7 +243,7 @@ export default function Landing() {
               The list did not load. <Button onClick={() => void resources.refetch()}>Retry</Button>
             </p>
           )}
-          <ul className="previews grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+          <ul className="previews grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
             {list.map((r, i) => (
               <li key={r.id} className="preview">
                 <Link
