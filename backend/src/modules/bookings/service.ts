@@ -9,6 +9,7 @@ import type { UserDoc } from '../auth/model.js';
 import { addStrike } from '../auth/strikes.js';
 import { effectiveRules } from '../resources/model.js';
 import { getResource } from '../resources/service.js';
+import { offerFreeSlots } from '../waitlist/offers.js';
 import { assertCheckInCode, assertCheckInOpen, markCheckedIn } from './check-in.js';
 import { claimSlots, conflictError, releaseClaims, slotStarts } from './claims.js';
 import { insertBooking } from './create.js';
@@ -106,6 +107,7 @@ export async function cancelBooking(
     }
     return cancelled;
   });
+  await offerFreeSlots(now, resourceId);
   return { booking: await serializeBooking(booking), strikeAdded };
 }
 
