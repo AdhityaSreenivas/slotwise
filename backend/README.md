@@ -48,9 +48,11 @@ The first `npm test` downloads a MongoDB binary. To use one you have, set
 ## Deploy: MongoDB Atlas and Render, both free
 
 1. **Atlas.** Create a free M0 cluster. Under Database Access add a user with a generated password.
-   Under Network Access allow `0.0.0.0/0`, because Render's free plan has no fixed address. Copy the
-   Node.js connection string and put the database name in it:
-   `mongodb+srv://USER:PASSWORD@HOST/slotwise?retryWrites=true&w=majority`.
+   Under Network Access allow `0.0.0.0/0`, because Render's free plan has no fixed address. Under
+   Connect > Drivers choose Node.js "2.2.12 or later", which gives the long string that starts with
+   `mongodb://` and lists three hosts. Put the database name in it: `...:27017/slotwise?ssl=true&...`.
+   The short `mongodb+srv://` string also works, but the driver under Mongoose 8 has an open security
+   advisory about the lookup it does ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)).
 2. **Render.** Merge `backend` into `main`. Choose New > Blueprint and pick this repository; it reads
    `render.yaml`. Enter `MONGODB_URI`, and `FRONTEND_ORIGINS` as the exact address of the website,
    without a path. Render makes `JWT_SECRET` and `CRON_SECRET` itself.
