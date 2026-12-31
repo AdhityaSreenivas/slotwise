@@ -2,12 +2,13 @@ import { Router } from 'express';
 import { parse } from '../../lib/errors.js';
 import { idempotencyKeySchema } from '../../lib/idempotency.js';
 import { idParams } from '../../lib/pagination.js';
+import { catchUp } from '../../lib/sweep.js';
 import { currentUser, requireAuth } from '../auth/middleware.js';
 import { cancelBody, checkInBody, myBookingsQuery, slotRange } from './schema.js';
 import * as bookings from './service.js';
 
 export const bookingRoutes = Router();
-bookingRoutes.use(requireAuth);
+bookingRoutes.use(requireAuth, catchUp);
 
 bookingRoutes.post('/', async (req, res) => {
   const { body, replayed } = await bookings.createBooking(

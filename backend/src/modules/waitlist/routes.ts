@@ -2,12 +2,13 @@ import { Router } from 'express';
 import { parse } from '../../lib/errors.js';
 import { idempotencyKeySchema } from '../../lib/idempotency.js';
 import { idParams, pageQuery } from '../../lib/pagination.js';
+import { catchUp } from '../../lib/sweep.js';
 import { currentUser, requireAuth } from '../auth/middleware.js';
 import { slotRange } from '../bookings/schema.js';
 import * as waitlist from './service.js';
 
 export const waitlistRoutes = Router();
-waitlistRoutes.use(requireAuth);
+waitlistRoutes.use(requireAuth, catchUp);
 
 waitlistRoutes.post('/', async (req, res) => {
   const entry = await waitlist.joinWaitlist(
