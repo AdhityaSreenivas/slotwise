@@ -8,6 +8,8 @@ const Browse = lazy(() => import('./pages/Browse'));
 const ResourcePage = lazy(() => import('./pages/Resource'));
 const Me = lazy(() => import('./pages/Me'));
 const AlertsPage = lazy(() => import('./pages/AlertsPage'));
+const Staff = lazy(() => import('./pages/Staff'));
+const Admin = lazy(() => import('./pages/Admin'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -40,6 +42,22 @@ export default function App() {
           element={
             <Guard>
               <Profile />
+            </Guard>
+          }
+        />
+        <Route
+          path="/staff"
+          element={
+            <Guard role="staff">
+              <Staff />
+            </Guard>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <Guard role="admin">
+              <Admin />
             </Guard>
           }
         />
