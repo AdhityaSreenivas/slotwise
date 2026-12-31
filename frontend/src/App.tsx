@@ -1,18 +1,28 @@
 import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
+import { BellButton, OfferBanner } from './components/Alerts';
 import Layout, { Guard } from './components/Layout';
 
 const AuthPage = lazy(() => import('./pages/Auth'));
 const Browse = lazy(() => import('./pages/Browse'));
 const ResourcePage = lazy(() => import('./pages/Resource'));
 const Me = lazy(() => import('./pages/Me'));
+const AlertsPage = lazy(() => import('./pages/AlertsPage'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
   return (
     <Routes>
-      <Route element={<Layout />}>
+      <Route element={<Layout header={<BellButton />} banner={<OfferBanner />} />}>
+        <Route
+          path="/alerts"
+          element={
+            <Guard>
+              <AlertsPage />
+            </Guard>
+          }
+        />
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/app" element={<Browse />} />
