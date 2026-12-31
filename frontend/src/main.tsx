@@ -9,6 +9,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import Boundary from './components/Boundary';
 import { AuthProvider } from './lib/auth';
 import './styles/tokens.css';
 
@@ -27,7 +28,9 @@ async function start() {
         <MotionConfig reducedMotion="user">
           <BrowserRouter>
             <AuthProvider>
-              <App />
+              <Boundary>
+                <App />
+              </Boundary>
             </AuthProvider>
           </BrowserRouter>
         </MotionConfig>
