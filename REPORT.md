@@ -1,0 +1,67 @@
+# Report
+
+## Backend
+
+### What was built
+
+Everything in the [contract](API.md): auth, resources and availability, bookings, check-in, waitlist,
+notifications, staff and admin tools, audit log, statistics, health and sweep. Also the seed data, the
+race script and `render.yaml`. The reasons are in [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Test results
+
+| Check | Result |
+| --- | --- |
+| `npm test` | 80 of 80 tests passed, in 10 files, against MongoDB 8.0 as a replica set |
+| `npm run lint`, `npm run typecheck` | Clean |
+| `npm ci && npm run build` with `NODE_ENV=production`, from a fresh clone | Works |
+| `npm run seed`, `npm start`, `npm run race` on one machine | 50 parallel bookings: one 201, 49 `SLOT_TAKEN`, in two runs |
+
+All 12 test topics of the brief are covered. The race test sends 20 parallel bookings by 20 users:
+one 201, nineteen `SLOT_TAKEN`, one slot claim.
+
+### Not verified
+
+- **The deployed server.** Nothing ran on Render or Atlas yet. Run the race script there.
+- **Real email.** Only the logic was tested, with a fake sender. No SMTP server was used.
+- **Rate limits per IP behind Render.** They need the right number of proxies. If people on different
+  networks share one login limit, raise `TRUST_PROXY_HOPS`.
+- **The frontend with this API**, and load beyond the race tests.
+- The Google Antigravity and OpenCode passes are not part of these results.
+
+### Changes to API.md
+
+None. The file is at the repository root and not in `docs/`, and it was left there.
+
+Where the contract is silent, the backend does this. The frontend should know it:
+
+- More error codes: 401 `UNAUTHORIZED` (no or bad token), 403 `FORBIDDEN` (role or not the owner),
+  403 `ORIGIN_NOT_ALLOWED`, 413 `PAYLOAD_TOO_LARGE`, 429 `RATE_LIMITED` on any write, 500 `INTERNAL`.
+- `POST /waitlist/:id/accept` with a repeated `Idempotency-Key` returns 200, like bookings. It can also
+  return 403 `SUSPENDED` and 422 `RULE_VIOLATION`.
+- All lists have `limit` (20, audit 50, at most 100) and `nextCursor`, which is null on the last page.
+- A closed resource (`isActive: false`) shows its slots as `blocked`; booking gives 409 `SLOT_BLOCKED`.
+- During an offer the slot is held and shows as `booked`. If the person with the offer tries to book it
+  the normal way, `SLOT_TAKEN` has `details.waitlistEntryId`.
+- Joining the waitlist for a slot you hold gives 409 `ALREADY_WAITING`. `position` is 0 when an entry
+  is no longer active.
+- Notification links are `/bookings/<id>` and `/waitlist`. The frontend needs these routes, or must map
+  them.
+- `noShowRate` and `utilisation` are fractions from 0 to 1.
+
+### Choices beyond the brief
+
+- A waitlist offer reserves the slot for its 10 minutes, so an accepted offer cannot fail because
+  someone else was faster.
+- Someone who takes over a slot after a no-show gets 15 minutes from that moment to check in.
+  Otherwise they would get a strike at once.
+- A walk-in for a slot that has already begun counts as checked in.
+- A booking made less than 30 minutes ahead gets no separate reminder.
+- Staff check-in by hand needs no code, but the same time window applies.
+
+### Known limits
+
+- Mongoose 8 brings version 6 of the MongoDB driver. It is pinned to 6.22, which fixes the driver
+  problem that could mix up replies. `npm audit` still lists the package, among others for a flaw in
+  OIDC login, which Slotwise does not use. Mongoose 9 clears the warning.
+- The seeded offer lasts 12 hours and not 10 minutes, so that a demo can show it.
