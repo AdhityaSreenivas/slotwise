@@ -9,6 +9,7 @@ import type { UserDoc } from '../auth/model.js';
 import { addStrike } from '../auth/strikes.js';
 import { effectiveRules } from '../resources/model.js';
 import { getResource } from '../resources/service.js';
+import { assertCheckInCode, assertCheckInOpen, markCheckedIn } from './check-in.js';
 import { claimSlots, conflictError, releaseClaims, slotStarts } from './claims.js';
 import { insertBooking } from './create.js';
 import { Booking, LIVE_STATUSES, SLOT_CLAIM_INDEX, type BookingDoc } from './model.js';
@@ -106,4 +107,17 @@ export async function cancelBooking(
     return cancelled;
   });
   return { booking: await serializeBooking(booking), strikeAdded };
+}
+
+export async function checkIn(
+  id: Types.ObjectId,
+  user: UserDoc,
+  code: string,
+  now: Date,
+): Promise<BookingJson> {
+  const booking = await findOwnBooking(id, user);
+  if (booking.status === 'checked_in') return serializeBooking(booking); // A second tap is fine.
+  assertCheckInOpen(booking, now);
+  await assertCheckInCode(booking.resourceId, code);
+  return serializeBooking(await markCheckedIn(id, now));
 }
