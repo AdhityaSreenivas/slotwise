@@ -19,6 +19,7 @@ const envSchema = z.object({
   MONGODB_URI: z.string().min(1),
   JWT_SECRET: z.string().min(32),
   CRON_SECRET: z.string().min(16),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
   FRONTEND_ORIGINS: z.string().default('').transform(list),
   ALLOWED_EMAIL_DOMAINS: z
     .string()
@@ -44,6 +45,7 @@ export const config = {
   jwtSecret: env.JWT_SECRET,
   jwtExpiresIn: '7d',
   cronSecret: env.CRON_SECRET,
+  trustProxyHops: env.TRUST_PROXY_HOPS,
   corsOrigins: [
     ...env.FRONTEND_ORIGINS.map((origin) => origin.replace(/\/$/, '')),
     'http://localhost:5173',
