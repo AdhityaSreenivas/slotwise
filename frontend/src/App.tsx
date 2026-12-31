@@ -3,6 +3,8 @@ import { Route, Routes } from 'react-router-dom';
 import Layout, { Guard } from './components/Layout';
 
 const AuthPage = lazy(() => import('./pages/Auth'));
+const Browse = lazy(() => import('./pages/Browse'));
+const ResourcePage = lazy(() => import('./pages/Resource'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
