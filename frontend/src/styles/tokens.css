@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #24103d;
+  --color-plum: #4b1e7a;
+  --color-violet: #7038a5;
+  --color-lilac: #a56de2;
+  --color-haze: #d6b6f5;
+  --color-mist: #f3e8ff;
+  --color-tide: #2ed4c7;
+  --color-deep: #062c30;
+  --color-tide-ink: #0b6b6e;
+  --color-sapphire: #3b82f6;
+  --color-sapphire-ink: #0d2c8e;
+  --color-paper: #fbf8ff;
+  --color-card: #ffffff;
+  --color-ink: #1a0e2e;
+  --color-muted: #5e5470;
+  --color-amber: #f5b83d;
+  --color-coral: #ff5c7a;
+  --color-danger: #c2334f;
+  --color-off: #e4e1ea;
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline: 3px solid var(--color-violet);
+  outline-offset: 2px;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-lilac);
+}
+
+.hatch {
+  background-color: var(--color-haze);
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 6px,
+    rgb(75 30 122 / 0.18) 6px 8px
+  );
+}
+/* The hatch is a flat two-colour pattern that marks booked slots, not a colour gradient. */
+
+.skeleton {
+  background: var(--color-mist);
+  border-radius: 12px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.shake {
+  animation: shake 0.32s linear;
+}
+@keyframes beat {
+  0%,
+  90%,
+  100% {
+    transform: scale(1);
+  }
+  95% {
+    transform: scale(1.04);
+  }
+}
+.beat {
+  animation: beat 4s ease-in-out infinite;
+}
+@keyframes wipe {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hatch-in {
+  animation: wipe 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shake,
+  .beat,
+  .hatch-in,
+  .skeleton {
+    animation: fade 120ms linear;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
