@@ -6,6 +6,7 @@ import { config } from './config.js';
 import { AppError, errorHandler, notFoundHandler } from './lib/errors.js';
 import { logger } from './lib/logger.js';
 import { writeLimiter } from './lib/rate-limit.js';
+import { adminRoutes } from './modules/admin/routes.js';
 import { authenticate } from './modules/auth/middleware.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { bookingRoutes } from './modules/bookings/routes.js';
@@ -41,6 +42,7 @@ export function createApp(): Express {
   api.use('/bookings', bookingRoutes);
   api.use('/waitlist', waitlistRoutes);
   api.use('/notifications', notificationRoutes);
+  api.use('/admin', adminRoutes);
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);
