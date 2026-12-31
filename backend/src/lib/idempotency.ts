@@ -1,6 +1,5 @@
 import { Schema, model, type ClientSession, type Types } from 'mongoose';
 import { z } from 'zod';
-import { isDuplicateKey } from './errors.js';
 
 interface IdempotencyFields {
   key: string;
@@ -15,8 +14,7 @@ const idempotencySchema = new Schema<IdempotencyFields>({
   response: { type: Schema.Types.Mixed, required: true },
   createdAt: { type: Date, required: true },
 });
-const IDEMPOTENCY_INDEX = 'uniq_idempotency';
-idempotencySchema.index({ userId: 1, key: 1 }, { unique: true, name: IDEMPOTENCY_INDEX });
+idempotencySchema.index({ userId: 1, key: 1 }, { unique: true, name: 'uniq_idempotency' });
 idempotencySchema.index({ createdAt: 1 }, { expireAfterSeconds: 24 * 60 * 60 });
 
 export const IdempotencyRecord = model('IdempotencyRecord', idempotencySchema);
@@ -60,7 +58,6 @@ export async function runIdempotent<T>(
     // The twin request may have won, which shows up as a duplicate key or as SLOT_TAKEN.
     const twin = await stored();
     if (twin) return twin;
-    if (isDuplicateKey(error, IDEMPOTENCY_INDEX)) throw new Error('Idempotency record vanished');
     throw error;
   }
 }
