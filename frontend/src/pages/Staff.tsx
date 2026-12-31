@@ -15,7 +15,7 @@ export const useDayBookings = (date: string, resourceId = '') =>
     queryKey: ['admin-bookings', date, resourceId],
     queryFn: () =>
       api(
-        `/admin/bookings?date=${date}${resourceId && `&resourceId=${resourceId}`}`,
+        `/admin/bookings?limit=100&date=${date}${resourceId && `&resourceId=${resourceId}`}`,
         z.object({ bookings: z.array(s.booking) }),
       ),
     select: (d) => d.bookings,
