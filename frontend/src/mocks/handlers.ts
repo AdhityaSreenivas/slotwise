@@ -60,7 +60,7 @@ const notify = (
     body,
     read: false,
     createdAt: new Date().toISOString(),
-    link: '/me',
+    link: type === 'waitlist_offer' ? '/waitlist' : '/me',
   });
 const log = (
   d: Db,
