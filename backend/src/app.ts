@@ -28,7 +28,7 @@ const corsMiddleware = cors({
 
 export function createApp(): Express {
   const app = express();
-  app.set('trust proxy', 1); // Render puts one proxy in front of the app.
+  app.set('trust proxy', config.trustProxyHops); // So that req.ip is the visitor.
   app.use(pinoHttp({ logger }));
   app.use(helmet());
   app.use(corsMiddleware);
