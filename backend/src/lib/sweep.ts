@@ -1,8 +1,10 @@
 import type { RequestHandler } from 'express';
 import { markNoShows } from '../modules/bookings/no-shows.js';
 import { sendReminders } from '../modules/notifications/reminders.js';
+import { sendPendingEmails } from '../modules/notifications/service.js';
 import { expireOffers, offerFreeSlots } from '../modules/waitlist/offers.js';
 import { logger } from './logger.js';
+import { mailEnabled } from './mailer.js';
 
 export interface SweepResult {
   noShows: number;
@@ -21,6 +23,12 @@ export async function sweep(now: Date): Promise<SweepResult> {
   const offersExpired = await expireOffers(now);
   const offersMade = await offerFreeSlots(now);
   const remindersSent = await sendReminders(now);
+  if (mailEnabled) {
+    // Not awaited: a slow mail server must not slow down the request that ran this sweep.
+    void sendPendingEmails().catch((error: unknown) => {
+      logger.error({ err: error }, 'could not read pending emails');
+    });
+  }
   return { noShows, offersExpired, offersMade, remindersSent };
 }
 
