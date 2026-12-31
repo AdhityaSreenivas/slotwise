@@ -18,6 +18,8 @@ export interface NotificationFields {
   body: string;
   read: boolean;
   link: string | null;
+  /** Waiting to be emailed by the next sweep. */
+  emailPending: boolean;
   createdAt: Date;
 }
 export type NotificationDoc = HydratedDocument<NotificationFields>;
@@ -29,8 +31,10 @@ const notificationSchema = new Schema<NotificationFields>({
   body: { type: String, required: true },
   read: { type: Boolean, default: false },
   link: { type: String, default: null },
+  emailPending: { type: Boolean, default: false },
   createdAt: { type: Date, required: true },
 });
 notificationSchema.index({ userId: 1, read: 1, _id: -1 });
+notificationSchema.index({ emailPending: 1 }, { partialFilterExpression: { emailPending: true } });
 
 export const Notification = model('Notification', notificationSchema);

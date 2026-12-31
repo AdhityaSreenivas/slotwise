@@ -9,6 +9,7 @@ import { writeLimiter } from './lib/rate-limit.js';
 import { authenticate } from './modules/auth/middleware.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { bookingRoutes } from './modules/bookings/routes.js';
+import { notificationRoutes } from './modules/notifications/routes.js';
 import { resourceRoutes } from './modules/resources/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
 import { waitlistRoutes } from './modules/waitlist/routes.js';
@@ -39,6 +40,7 @@ export function createApp(): Express {
   api.use('/resources', resourceRoutes);
   api.use('/bookings', bookingRoutes);
   api.use('/waitlist', waitlistRoutes);
+  api.use('/notifications', notificationRoutes);
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);
