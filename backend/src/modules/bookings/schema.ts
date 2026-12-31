@@ -11,3 +11,5 @@ export const myBookingsQuery = pageQuery().extend({
 export type MyBookingsQuery = z.output<typeof myBookingsQuery>;
 
 export const cancelBody = z.strictObject({ reason: z.string().trim().max(300).optional() });
+
+export const checkInBody = z.strictObject({ code: z.string().trim().toUpperCase().min(1).max(20) });

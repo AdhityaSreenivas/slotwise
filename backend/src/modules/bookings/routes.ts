@@ -3,7 +3,7 @@ import { parse } from '../../lib/errors.js';
 import { idempotencyKeySchema } from '../../lib/idempotency.js';
 import { idParams } from '../../lib/pagination.js';
 import { currentUser, requireAuth } from '../auth/middleware.js';
-import { cancelBody, myBookingsQuery, slotRange } from './schema.js';
+import { cancelBody, checkInBody, myBookingsQuery, slotRange } from './schema.js';
 import * as bookings from './service.js';
 
 export const bookingRoutes = Router();
@@ -33,4 +33,10 @@ bookingRoutes.post('/:id/cancel', async (req, res) => {
   const { id } = parse(idParams, req.params);
   const { reason } = parse(cancelBody, req.body ?? {});
   res.json(await bookings.cancelBooking(id, currentUser(req), reason, new Date()));
+});
+
+bookingRoutes.post('/:id/check-in', async (req, res) => {
+  const { id } = parse(idParams, req.params);
+  const { code } = parse(checkInBody, req.body);
+  res.json({ booking: await bookings.checkIn(id, currentUser(req), code, new Date()) });
 });
