@@ -103,7 +103,7 @@ function BlockTime() {
   return (
     <Card>
       <h2 className="mb-3 text-xl">Block a time</h2>
-      <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Select label="Resource" {...set('resourceId')}>
           {resources.data?.map((r) => (
             <option key={r.id} value={r.id}>
