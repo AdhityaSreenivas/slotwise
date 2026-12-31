@@ -61,7 +61,9 @@ Where the contract is silent, the backend does this. The frontend should know it
 
 ### Known limits
 
-- Mongoose 8 brings version 6 of the MongoDB driver. It is pinned to 6.22, which fixes the driver
-  problem that could mix up replies. `npm audit` still lists the package, among others for a flaw in
-  OIDC login, which Slotwise does not use. Mongoose 9 clears the warning.
+- **`npm audit` reports a critical advisory in the MongoDB driver** that Mongoose 8 uses
+  (GHSA-qmhq-mh7j-xr7c). It is about `mongodb+srv://` addresses, and version 6 of the driver has no
+  fix. Use the `mongodb://` string, as in `backend/README.md`. Moving to Mongoose 9 removes it for good.
+  A second advisory is about OIDC login, which Slotwise does not use. A third one, about mixed-up
+  replies, is fixed by the pinned driver version 6.22.
 - The seeded offer lasts 12 hours and not 10 minutes, so that a demo can show it.
