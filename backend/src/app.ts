@@ -11,6 +11,7 @@ import { authRoutes } from './modules/auth/routes.js';
 import { bookingRoutes } from './modules/bookings/routes.js';
 import { resourceRoutes } from './modules/resources/routes.js';
 import { systemRoutes } from './modules/system/routes.js';
+import { waitlistRoutes } from './modules/waitlist/routes.js';
 
 const corsMiddleware = cors({
   origin(origin, done) {
@@ -37,6 +38,7 @@ export function createApp(): Express {
   api.use(authenticate, writeLimiter());
   api.use('/resources', resourceRoutes);
   api.use('/bookings', bookingRoutes);
+  api.use('/waitlist', waitlistRoutes);
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);
