@@ -5,6 +5,7 @@ import Layout, { Guard } from './components/Layout';
 const AuthPage = lazy(() => import('./pages/Auth'));
 const Browse = lazy(() => import('./pages/Browse'));
 const ResourcePage = lazy(() => import('./pages/Resource'));
+const Me = lazy(() => import('./pages/Me'));
 const Profile = lazy(() => import('./pages/Profile'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -14,6 +15,16 @@ export default function App() {
       <Route element={<Layout />}>
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/app" element={<Browse />} />
+        <Route path="/r/:id" element={<ResourcePage />} />
+        <Route
+          path="/me"
+          element={
+            <Guard>
+              <Me />
+            </Guard>
+          }
+        />
         <Route
           path="/profile"
           element={
