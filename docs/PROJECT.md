@@ -128,9 +128,10 @@ The data model, each design choice and **what breaks first with 10 times the use
 
 - **A shared code.** A photo of the sheet allows a check-in from bed until staff change the code. Location or a
   camera scan would be stricter, but both can be faked and both cost permissions. We chose paper.
-- **Several accounts.** Only campus addresses can register, and `name+1@` addresses are refused. The code sent
-  to a new address (`VERIFY_EMAIL`) is built and tested, but off in the demo because its addresses are not real.
-- **People who never look.** Without a mail server they see reminders and offers only in the app. The line moves
+- **Several accounts.** Only campus addresses can register, and `name+1@` addresses are refused. With a
+  mail service connected, a new address must also be confirmed with an emailed code (`VERIFY_EMAIL`). If that
+  service is down, new accounts are let in without one, so that no real student is locked out.
+- **People who never look.** Without a mail service they see reminders and offers only in the app. The line moves
   on without them.
 - **A night-time offer** also lasts only 10 minutes.
 - **Favouritism at the desk** is logged, not prevented.
