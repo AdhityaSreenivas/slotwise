@@ -5,11 +5,10 @@ import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { useAvailabilities, useResources } from '../api/hooks';
+import { useFreeSlots, useResources } from '../api/hooks';
 import Hero3D from '../components/Hero3D';
 import Magnetic from '../components/Magnetic';
 import { Button, buttonClass, Rolling, Skeleton } from '../components/ui';
-import { dateKey } from '../lib/time';
 import { iconFor, kinds } from '../lib/kinds';
 import { photoFor, photos } from '../lib/photos';
 import { duration, still } from '../styles/motion';
@@ -102,10 +101,7 @@ export default function Landing() {
   const root = useRef<HTMLDivElement>(null);
   const resources = useResources();
   const list = resources.data ?? [];
-  const days = useAvailabilities(
-    list.map((r) => r.id),
-    dateKey(),
-  );
+  const days = useFreeSlots(list.map((r) => r.id));
   const ready = list.length > 0;
 
   useLayoutEffect(() => {
@@ -685,8 +681,8 @@ export default function Landing() {
                       <span>
                         <span className="display block text-xl">{r.name}</span>
                         <span className="font-mono text-sm">
-                          {days[i]?.data
-                            ? `${days[i].data.slots.filter((s) => s.status === 'free').length} free today`
+                          {days[i]?.free
+                            ? `${days[i].free.length} free ${days[i].day}`
                             : 'Checking'}
                         </span>
                       </span>
