@@ -1,5 +1,38 @@
 # Report
 
+The newest results come first. The sections below them describe each half as it was built.
+
+## Combined version for submission (1 January 2027)
+
+### What changed when both halves were joined
+
+- **Login limit, Bug 1 of [TEST-REPORT.md](TEST-REPORT.md).** Failed logins are now counted per account, so a
+  changing proxy address no longer resets the limit. Successful logins do not count.
+- **`npm ci`, Bug 2 of TEST-REPORT.md.** The lockfile now lists the packages for every platform.
+- **Fake accounts.** `+` addresses are refused, and a code by email can be required (`VERIFY_EMAIL`).
+- **New rules.** No two places at one hour. No strike within 5 minutes of booking.
+- **Idempotency.** A key that comes back with a different request is refused.
+- **Admin.** Open blocks are listed and can be lifted later. Rules per place have a screen.
+- **Site.** An About page, an edge-cases page, "i" buttons, and a message while the server wakes up.
+
+### Test results
+
+| Check (1 January 2027, on a development machine) | Result |
+| --- | --- |
+| Backend lint and type check | Clean |
+| Backend tests (`npm test`) | 90 of 90 passed |
+| 50 people booking the same slot at once, on a local server (`npm run race`) | 1 booking created, 49 refused |
+| Frontend lint, type check and production build | Clean |
+| Frontend unit tests | 8 of 8 passed |
+| Frontend browser tests (Pixel 7 and desktop, with accessibility checks) | 22 of 22 passed |
+
+
+### Not verified
+
+- **This version on the live server.** TEST-REPORT.md checked the version before it.
+- **Real email**, including the code for new accounts. Only the logic was tested, with a fake sender.
+- **Real phones, Safari and Firefox.**
+
 ## Backend
 
 ### What was built
@@ -22,12 +55,10 @@ one 201, nineteen `SLOT_TAKEN`, one slot claim.
 
 ### Not verified
 
-- **The deployed server.** Nothing ran on Render or Atlas yet. Run the race script there.
 - **Real email.** Only the logic was tested, with a fake sender. No SMTP server was used.
-- **Rate limits per IP behind Render.** They need the right number of proxies. If people on different
-  networks share one login limit, raise `TRUST_PROXY_HOPS`.
-- **The frontend with this API**, and load beyond the race tests.
-- The Google Antigravity and OpenCode passes are not part of these results.
+- **Rate limits per IP behind Render.** The live server saw changing addresses for one visitor, see
+  TEST-REPORT.md. The limit per account does not depend on them.
+- Load beyond the race tests.
 
 ### Changes to API.md
 
@@ -66,7 +97,7 @@ Where the contract is silent, the backend does this. The frontend should know it
   fix. Use the `mongodb://` string, as in `backend/README.md`. Moving to Mongoose 9 removes it for good.
   A second advisory is about OIDC login, which Slotwise does not use. A third one, about mixed-up
   replies, is fixed by the pinned driver version 6.22.
-- The seeded offer lasts 12 hours and not 10 minutes, so that a demo can show it.
+- The seeded offer lasts until its slot starts, in three days, and not 10 minutes, so that a demo can show it.
 
 ## Frontend
 
@@ -93,13 +124,11 @@ and not-found states, and a mock API for every endpoint in API.md.
 
 ### Missing from API.md
 - A blocked slot has no reason, so the grid shows "Blocked" without one.
-- No way to list blocks: a block can only be removed right after it is made.
 - No preview for a block: the affected list is worked out from the day's bookings.
 - No way to read the current check in code, only to rotate it.
 - Error codes and notification links listed in the backend section above are not in the contract.
 
 ### Known limits
-- Changing resource rules (`PATCH /admin/resources/:id`) has no screen.
 - One slot per booking.
 - Lists show the first page only; the staff desk asks for 100 bookings a day.
 
