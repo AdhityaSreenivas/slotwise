@@ -1,0 +1,63 @@
+{
+  "name": "slotwise-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Slotwise API: campus court, lab and room booking without double bookings",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/server.js",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "tsx scripts/seed.ts",
+    "race": "tsx scripts/race.ts"
+  },
+  "dependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.20.8",
+    "@types/nodemailer": "^8.0.2",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.24.15",
+    "nodemailer": "^11.4.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "typescript": "~6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.3.0",
+    "mongodb-memory-server": "^12.1.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "disablePostinstall": "1",
+      "version": "8.0.40"
+    }
+  },
+  "overrides": {
+    "mongoose": {
+      "mongodb": "^6.22.0"
+    }
+  }
+}
