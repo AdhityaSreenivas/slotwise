@@ -3,9 +3,11 @@ import { inTransaction } from '../../db.js';
 import { AppError, forbidden, isDuplicateKey, notFound } from '../../lib/errors.js';
 import { runIdempotent, type Outcome } from '../../lib/idempotency.js';
 import { afterCursor, toPage } from '../../lib/pagination.js';
+import { policy } from '../../config.js';
 import { minutesBetween } from '../../lib/time.js';
 import { hasRole } from '../auth/middleware.js';
 import type { UserDoc } from '../auth/model.js';
+import { assertEmailVerified } from '../auth/verification.js';
 import { addStrike } from '../auth/strikes.js';
 import { effectiveRules } from '../resources/model.js';
 import { getResource } from '../resources/service.js';
@@ -24,12 +26,14 @@ export async function createBooking(
   idempotencyKey: string | undefined,
   now: Date,
 ): Promise<Outcome<BookingJson>> {
-  return runIdempotent(userId, idempotencyKey, async (remember) => {
+  const request = ['book', resourceId, start.getTime(), end.getTime()].join(':');
+  return runIdempotent(userId, idempotencyKey, request, async (remember) => {
     const resource = await getResource(resourceId);
     assertBookableRange(resource, start, end, now);
     try {
       return await inTransaction(async (session) => {
         const user = await lockUser(session, userId);
+        assertEmailVerified(user);
         assertNotSuspended(user, now);
         await assertUserLimits(session, user, resource, start, end, now);
         const booking = await insertBooking(session, { resource, start, end, now, by: { user } });
@@ -87,9 +91,11 @@ export async function cancelBooking(
   reason: string | undefined,
   now: Date,
 ) {
-  const { resourceId, start } = await findOwnBooking(id, user);
+  const { resourceId, start, createdAt } = await findOwnBooking(id, user);
   const { lateCancelMinutes } = effectiveRules(await getResource(resourceId));
-  const strikeAdded = minutesBetween(now, start) < lateCancelMinutes;
+  // A mistap on a slot that starts soon can be undone for a few minutes.
+  const justBooked = minutesBetween(createdAt, now) < policy.cancelGraceMinutes;
+  const strikeAdded = !justBooked && minutesBetween(now, start) < lateCancelMinutes;
 
   const booking = await inTransaction(async (session) => {
     const cancelled = await Booking.findOneAndUpdate(
