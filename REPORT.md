@@ -119,6 +119,10 @@ and not-found states, and a mock API for every endpoint in API.md.
 
 Before: `frontend/screens/before/`. After: `frontend/screens/after/`. Both at 390 and 1440 px.
 
+Photos were added to the landing page, browse, resource pages and tickets: seven Unsplash pictures, 18 to
+79 kB each, chosen by resource name because the API has no images. They are not photos of the real venues.
+Credits are in `frontend/README.md`.
+
 ### Bug found and fixed
 After signing in, the app still showed "Sign in" until a reload. The first version on `frontend` has this bug.
 A test now covers it.
@@ -126,8 +130,8 @@ A test now covers it.
 ### Results (local, mock mode)
 - 18 Playwright tests (Pixel 7 and Desktop Chrome), 8 unit tests, lint, typecheck and build pass.
 - gzip: main bundle 154 kB, landing 66 kB, 3D scene 160 kB (landing only), Lottie 53 kB (after a booking).
-- Lighthouse mobile emulation: landing 86 with a GPU and 81 with software rendering (target 85),
-  sign in 98, `/app` 93. Accessibility 95, 100, 100.
+- Lighthouse mobile emulation, with a GPU: landing 92, `/app` 94. Sign in 98 before the photos were added.
+  Accessibility 95, 100, 100. Landing with software rendering was 81 before the last speed fix, not remeasured.
 
 ### Differences from the brief
 - The check in code is not shown after booking. API.md never sends it to students: it is printed at the

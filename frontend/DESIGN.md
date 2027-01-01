@@ -31,3 +31,7 @@ Touch: press instead of hover, ripple instead of magnet, gyroscope or slow drift
 One WebGL scene, on the landing page only: 24 tiles, loaded after the headline, pixel ratio capped at 1.5,
 paused off screen. Without WebGL or on weak devices the same grid is drawn in SVG. One small hand-written
 Lottie check on a confirmed booking, with a plain check shown until it loads.
+
+## Photos
+One photo per venue, always beside or under a solid block in the venue's colour, never under loose text.
+They zoom on hover, drift on resource pages, and on the landing page one opens to fill the screen.

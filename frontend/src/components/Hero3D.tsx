@@ -31,7 +31,7 @@ export default function Hero3D() {
   const [ready, setReady] = useState(false);
   // The headline comes first. The 3D code loads once the page has settled.
   useEffect(() => {
-    const id = setTimeout(() => setReady(true), 700);
+    const id = setTimeout(() => setReady(true), 1200);
     return () => clearTimeout(id);
   }, []);
   const flat = (

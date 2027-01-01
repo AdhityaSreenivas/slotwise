@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Booking } from '../api/schemas';
 import { countdown, dayLabel, time } from '../lib/time';
+import { photoFor } from '../lib/photos';
 import { useNow } from '../lib/useNow';
 import { duration } from '../styles/motion';
 
@@ -50,6 +51,16 @@ export default function Ticket({ booking, children }: { booking: Booking; childr
         transition={{ duration: duration.ui }}
         className="min-w-0 flex-1 p-5"
       >
+        <div className="-mx-5 -mt-5 mb-4 h-24 overflow-hidden">
+          <img
+            src={photoFor(booking.resourceName)}
+            alt=""
+            loading="lazy"
+            width={1100}
+            height={825}
+            className="photo size-full object-cover"
+          />
+        </div>
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-2xl">{booking.resourceName}</h3>
           <p

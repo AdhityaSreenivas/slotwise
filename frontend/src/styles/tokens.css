@@ -408,3 +408,108 @@ button:not(:disabled) {
 .step.centred .art {
   animation: wobble 1.4s ease-in-out 2;
 }
+
+/* Photos */
+.photo {
+  transition: transform 600ms var(--ease-expo);
+}
+.group:hover .photo {
+  transform: scale(1.07) !important;
+}
+.ken {
+  animation: ken 14s ease-in-out infinite alternate;
+}
+@keyframes ken {
+  to {
+    transform: scale(1.14) translate(-2%, 2%);
+  }
+}
+@media (min-width: 768px) {
+  .photo-cut {
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+.collage {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 900px;
+}
+.shot {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.shot-0 {
+  grid-column: span 2;
+}
+.cinema .collage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+}
+.cinema .shot {
+  position: absolute;
+  border-radius: 24px;
+}
+.cinema .shot-0 {
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.cinema .shot-1 {
+  left: 4%;
+  top: 6%;
+  width: 32%;
+}
+.cinema .shot-2 {
+  right: 4%;
+  top: 8%;
+  width: 30%;
+}
+.cinema .shot-3 {
+  left: 6%;
+  bottom: 6%;
+  width: 30%;
+}
+.cinema .shot-4 {
+  right: 5%;
+  bottom: 5%;
+  width: 33%;
+}
+.cinema .real-title span {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.06em 0.2em 0.14em;
+  background: var(--color-void);
+  border-radius: 0.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ken {
+    animation: none;
+  }
+  .photo {
+    transform: none !important;
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  .cinema .shot-1,
+  .cinema .shot-3 {
+    left: -12%;
+    width: 76%;
+  }
+  .cinema .shot-2,
+  .cinema .shot-4 {
+    right: -12%;
+    width: 76%;
+  }
+}

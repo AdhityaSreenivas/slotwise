@@ -8,6 +8,7 @@ import BookingSheet from '../components/BookingSheet';
 import SlotGrid from '../components/SlotGrid';
 import { Button, Empty, Problem, Skeleton, useMedia } from '../components/ui';
 import { iconFor, kinds } from '../lib/kinds';
+import { photoFor } from '../lib/photos';
 import { campusInstant, dateKey, dayLabel } from '../lib/time';
 import { duration, outExpo, spring } from '../styles/motion';
 
@@ -49,15 +50,22 @@ export default function ResourcePage() {
       </Link>
       {resource.data && Icon ? (
         <div
-          className={`relative mb-6 flex min-h-40 flex-col justify-end overflow-hidden rounded-[28px] p-6 md:min-h-56 md:p-9 ${kinds[resource.data.type].tone}`}
+          className={`relative mb-6 grid overflow-hidden rounded-[28px] md:grid-cols-[3fr_2fr] ${kinds[resource.data.type].tone}`}
         >
-          <Icon
-            aria-hidden
-            weight="duotone"
-            className="absolute -top-4 -right-6 size-44 opacity-30 md:size-72 md:opacity-100"
-          />
-          <h1 className="relative max-w-[70%] text-4xl md:text-7xl">{resource.data.name}</h1>
-          <p className="relative mt-2 font-semibold">{resource.data.location}</p>
+          <div className="flex flex-col justify-end p-6 max-md:order-2 md:min-h-72 md:p-9">
+            <Icon aria-hidden weight="bold" size={36} className="mb-3" />
+            <h1 className="text-4xl md:text-7xl">{resource.data.name}</h1>
+            <p className="mt-2 font-semibold">{resource.data.location}</p>
+          </div>
+          <div className="photo-cut relative h-44 overflow-hidden md:h-full">
+            <img
+              src={photoFor(resource.data.name, resource.data.type)}
+              alt=""
+              width={1100}
+              height={825}
+              className="ken absolute inset-0 size-full object-cover"
+            />
+          </div>
         </div>
       ) : (
         <Skeleton className="mb-6 h-40 md:h-56" />
