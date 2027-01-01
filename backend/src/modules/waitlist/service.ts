@@ -4,6 +4,7 @@ import { AppError, forbidden, isDuplicateKey, notFound } from '../../lib/errors.
 import { runIdempotent, type Outcome } from '../../lib/idempotency.js';
 import { afterCursor, toPage, type Page } from '../../lib/pagination.js';
 import type { UserDoc } from '../auth/model.js';
+import { assertEmailVerified } from '../auth/verification.js';
 import { insertBooking } from '../bookings/create.js';
 import { Booking, LIVE_STATUSES, SlotClaim } from '../bookings/model.js';
 import {
@@ -48,6 +49,7 @@ export async function joinWaitlist(
   { resourceId, start, end }: SlotRange,
   now: Date,
 ) {
+  assertEmailVerified(user);
   assertNotSuspended(user, now);
   const resource = await getResource(resourceId);
   assertBookableRange(resource, start, end, now);
@@ -110,7 +112,7 @@ export async function acceptOffer(
   now: Date,
 ): Promise<Outcome<BookingJson>> {
   const { resourceId, start, end } = await findOwnEntry(id, userId);
-  return runIdempotent(userId, idempotencyKey, async (remember) => {
+  return runIdempotent(userId, idempotencyKey, `accept:${id.toHexString()}`, async (remember) => {
     const resource = await getResource(resourceId);
     return inTransaction(async (session) => {
       const user = await lockUser(session, userId);
