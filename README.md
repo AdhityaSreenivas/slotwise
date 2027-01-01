@@ -1,83 +1,160 @@
-# Slotwise
+<h1 align="center">Slotwise</h1>
 
-**One booking system for campus courts, lab equipment and seminar rooms, in place of a WhatsApp group and a Google Form.**
+<p align="center"><strong>Campus booking for courts, lab gear and rooms. Book the court, not the argument.</strong></p>
 
-| | |
-| --- | --- |
-| Live site | https://slotwise-chi-coral.vercel.app |
-| API | https://slotwise-acma.onrender.com/api/v1/health |
-| Demo video | **TODO: add the link here** |
-| Project documentation | [docs/PROJECT.md](docs/PROJECT.md): the workflow, why the old way fails, our solution and its limits |
-| Edge cases | On the site at [/edge-cases](https://slotwise-chi-coral.vercel.app/edge-cases) |
+<p align="center">
+  <a href="https://slotwise.perfectionists.me"><img alt="Live: online" src="https://img.shields.io/badge/live-online-C6FF3D?labelColor=0D0618"></a>
+  <a href="#proof"><img alt="Backend tests: 90 passed" src="https://img.shields.io/badge/backend_tests-90_passed-00D9C0?labelColor=0D0618"></a>
+  <a href="#proof"><img alt="Lighthouse accessibility: 100" src="https://img.shields.io/badge/lighthouse_a11y-100-FFC83D?labelColor=0D0618"></a>
+  <a href="#tech-stack"><img alt="Stack: React, Express, MongoDB" src="https://img.shields.io/badge/stack-React_%2B_Express_%2B_MongoDB-6C2BFF?labelColor=0D0618"></a>
+</p>
 
-Built for Dev Duel (Elan & nVision 2027, IIT Hyderabad), theme *Beyond the Group Chat*, focus area
-*Booking shared resources*, by team **Perfectionists**: Adhitya Sreenivas S (backend) and Alshadh S (frontend).
+<p align="center">
+  <a href="https://slotwise.perfectionists.me"><strong>Live app</strong></a> |
+  <a href="https://slotwise-acma.onrender.com/api/v1/health">API health</a> |
+  <a href="VIDEO_URL">Demo video</a> |
+  <a href="#team">Team</a>
+</p>
 
-## Try it
+<p align="center">
+  <a href="VIDEO_URL"><img src="docs/assets/thumbnail.png" alt="Watch the Slotwise demo video" width="720"></a>
+</p>
 
-Browsing needs no account. On the [sign-in page](https://slotwise-chi-coral.vercel.app/login) tap a demo
-account to fill the form. The password is `Demo@1234` for all of them.
+Slotwise replaces a WhatsApp group and a Google Form with one live timetable. Anyone can see what is free,
+students book in two taps, and staff keep control. Backup address:
+[slotwise-chi-coral.vercel.app](https://slotwise-chi-coral.vercel.app).
 
-| Account | Role | What to try |
+## Try it in 60 seconds
+
+On the [sign-in page](https://slotwise.perfectionists.me/login), tap a demo account to fill the form.
+The password for all three is `Demo@1234`.
+
+| Button | Account | Role |
 | --- | --- | --- |
-| `student1@campus.test` | Student | Take the open waitlist offer, book a slot, cancel it |
-| `student2@campus.test` | Student | Has 2 strikes and a missed booking |
-| `staff@campus.test` | Caretaker | Add a walk-in, check someone in by hand, make a new check-in code |
-| `admin@campus.test` | Sports office | Block hours, lift a block, change rules, clear strikes, read the audit log |
+| Student | `student1@campus.test` | Books, joins waitlists, checks in |
+| Staff | `staff@campus.test` | Caretaker or lab assistant |
+| Admin | `admin@campus.test` | Sports or lab office |
 
-- **Check-in:** book a slot that starts soon. Check-in opens 10 minutes before the start. Get the code as
-  `staff` under *Check in code > Make a new code*, as if it were printed at the venue.
-- **The demo offer** stays open for days so that you can see it. A real offer lasts 10 minutes.
-- **First load:** the free server sleeps when nobody visits. Waking it can take about a minute.
+1. **Browse without signing in.** [Open the app](https://slotwise.perfectionists.me/app) and pick a court.
+2. **Book.** Sign in as Student, tap a free slot, then tap Book.
+3. **See a conflict.** Tap a slot marked Booked and join its waitlist.
+4. **Check in.** Check-in opens 10 minutes before a booking starts. As Staff, make a new check-in code for the
+   venue, then enter it as Student under My bookings.
+5. **Block a court.** As Admin, choose a time and a reason. You see who is affected before you confirm.
+
+> The API runs on a free server. If it has gone to sleep, the first load can take up to 60 seconds.
+> A student can hold two bookings at a time, so cancel one if the app says you are at the limit.
 
 ## The problem
 
-On our campus, courts, lab benches and seminar rooms are booked in a WhatsApp group and a Google Form.
+Our campus books shared places in a WhatsApp group and a Google Form. Both collect messages. Neither knows the
+truth.
 
-- Two people claim the same slot and find out at the court.
-- People book and never come, and the court stays empty.
-- Nobody can see what is free without scrolling and asking.
-- The caretaker keeps a paper register and cannot overrule anything in the chat.
+- **Double claims.** Two people claim 6 PM and find out at the court.
+- **No-shows.** Someone books and never comes, and the court stays empty.
+- **No visibility.** Nobody knows what is free without scrolling and asking.
+- **No control.** The caretaker has a paper register and cannot override the chat.
 
-**Why switch?** The link to a court answers "is it free?" faster than the group can, without an account. A
-booking is final, a missed booking frees the slot for the next person, and people who stay on paper still
-count, because the caretaker adds them. More in [docs/PROJECT.md](docs/PROJECT.md).
+| Who | What they need |
+| --- | --- |
+| Students | See what is free, book quickly, trust the result |
+| Caretakers | Add people from the paper register, check people in |
+| Lab staff | Protect equipment time and close a bench for repairs |
 
-## What it does
+The full workflow and the limits of our solution are in [docs/PROJECT.md](docs/PROJECT.md).
 
-- **Live timetable** for every place, 7 days ahead, without signing in.
-- **No double bookings.** A unique index in the database decides, not a check that two people can both pass.
-  In our race test, 50 parallel requests for one slot give one booking and 49 clean refusals.
-- **No-shows** release the slot after 15 minutes, add a strike, and pass the slot to the waitlist.
-- **Waitlist** with offers that hold the slot for 10 minutes, then move on. Nobody can block the line.
-- **Check-in** with a code printed at the venue.
-- **Staff desk** for walk-ins, check-in by hand, cancelling and new codes.
-- **Admin** tools to block hours, set rules per place, clear strikes and read the audit log and numbers.
+## How it works
+
+```mermaid
+flowchart LR
+    A[Browse<br/>no sign-in] --> B{Slot free?}
+    B -- Yes --> C[Book]
+    B -- No --> W[Join waitlist]
+    C --> D{Checked in within<br/>15 min of the start?}
+    D -- Yes --> E[Play]
+    D -- No --> F[Slot released<br/>strike added]
+    F --> O[Offer to next<br/>in line, 10 min]
+    W --> O
+    O -- Accepted --> C
+    O -- Ignored --> N[Next person]
+```
+
+## Handling the messy parts
+
+Source paths are under `backend/src/`, tests under `backend/test/`.
+
+| Case | What happens | Code | Test |
+| --- | --- | --- | --- |
+| Double booking | A unique index on place and start time lets one booking in. The rest roll back with `409 SLOT_TAKEN`. | [claims.ts](backend/src/modules/bookings/claims.ts), [create.ts](backend/src/modules/bookings/create.ts) | [bookings](backend/test/bookings.test.ts) |
+| Double tap | The same `Idempotency-Key` returns the first booking again, never a second one. | [idempotency.ts](backend/src/lib/idempotency.ts) | [bookings](backend/test/bookings.test.ts) |
+| No-show | Check-in closes 15 minutes after the start. The slot is released and a strike is added. | [no-shows.ts](backend/src/modules/bookings/no-shows.ts), [sweep.ts](backend/src/lib/sweep.ts) | [sweep](backend/test/sweep.test.ts) |
+| Waitlist offer | The freed slot is held for the first in line for 10 minutes, then goes to the next person. | [offers.ts](backend/src/modules/waitlist/offers.ts) | [waitlist](backend/test/waitlist.test.ts) |
+| Late cancel | Less than 60 minutes before the start adds a strike. A mistaken booking can be undone for 5 minutes. | [service.ts](backend/src/modules/bookings/service.ts) | [bookings](backend/test/bookings.test.ts) |
+| Repeat offenders | Three strikes in 30 days pause booking for 7 days. | [strikes.ts](backend/src/modules/auth/strikes.ts) | [bookings](backend/test/bookings.test.ts) |
+| Spam and hoarding | Failed logins, sign-ups and writes are rate limited. Bookings and minutes per day are capped. | [rate-limit.ts](backend/src/lib/rate-limit.ts), [rules.ts](backend/src/modules/bookings/rules.ts) | [auth](backend/test/auth.test.ts), [bookings](backend/test/bookings.test.ts) |
+| Walk-ins | Staff add people from the paper register, under the same clash rules as the app. | [admin/bookings.ts](backend/src/modules/admin/bookings.ts) | [admin](backend/test/admin.test.ts) |
+| Admin block | Clashing bookings are cancelled without a strike, and the people are notified. | [blocks.ts](backend/src/modules/admin/blocks.ts) | [admin](backend/test/admin.test.ts) |
+| Accountability | Staff actions write an audit entry in the same transaction. | [audit.ts](backend/src/lib/audit.ts) | [admin](backend/test/admin.test.ts) |
+| Partial adoption | Anyone can open a court's link without an account, and paper users still count as walk-ins. | [resources/routes.ts](backend/src/modules/resources/routes.ts) | [resources](backend/test/resources.test.ts) |
+
+## Proof
+
+| Claim | Result | Where it comes from |
+| --- | --- | --- |
+| No double bookings | 50 parallel requests, **1 booked, 49 refused** | [race.ts](backend/scripts/race.ts) against the live server, 1 January 2027 |
+| Backend tests | **90 passed**, 0 failed | `npm test` in `backend/`, commit `630c8ce` |
+| Accessibility | Lighthouse **100** | Live `/app` page, mobile emulation |
+| Performance | Lighthouse **95** | Same single run. Scores vary between runs |
+
+Repeat the race yourself with the command under [Tests](#tests). It cancels the winning booking afterwards.
 
 ## Architecture
 
-```
-Browser (React)  ->  Express API (Node, TypeScript)  ->  MongoDB replica set
-                         ^                                transactions, unique indexes
-     free cron  ---------+  every 5 minutes: no-shows, offers, reminders
+```mermaid
+flowchart LR
+    U[React app<br/>Vercel] -- HTTPS, JSON --> API[Express API<br/>Render]
+    API -- transactions --> DB[(MongoDB Atlas<br/>unique indexes)]
+    CRON[Cron, every 5 min] --> S[Background sweep]
+    API --- S
+    S -- no-shows, offers, reminders --> DB
 ```
 
-Our own backend, no backend-as-a-service. Routes only parse input, services hold the rules, and every change
-is one transaction. The data model, the concurrency design and what breaks first at 10 times the users are in
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The contract between both halves is [API.md](API.md).
+**Frontend.** A React single-page app. It checks every API response against a schema, refreshes availability
+every 20 seconds, and explains errors in plain words.
 
-| Part | Stack |
+**API.** Routes only validate input. Services hold the rules, and each change is one transaction.
+
+**Database.** Every occupied slot is one document with a unique index. The database decides who wins, so the
+guarantee also holds with several servers.
+
+**Sweep.** It runs on a timer, on a cron call and before relevant requests, so the state is right even after
+the free server has slept.
+
+The data model, security and what breaks first at 10 times the users are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Tech stack
+
+| Area | Tools |
 | --- | --- |
-| Backend | Node 22, TypeScript, Express 5, MongoDB with Mongoose 8, Zod, JWT, bcrypt, Vitest |
-| Frontend | React 18, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zod, Motion, GSAP, three.js, Playwright |
-| Hosting | Render (API), MongoDB Atlas (database), Vercel (site) |
+| Frontend | React 18, TypeScript, Vite, Tailwind CSS 4, TanStack Query, Zod, Motion, GSAP, three.js |
+| Backend | Node 22, TypeScript, Express 5, Zod, JWT, bcrypt |
+| Database | MongoDB Atlas with Mongoose 8 |
+| Testing | Vitest, Supertest, mongodb-memory-server, Playwright, axe, GitHub Actions |
+| Hosting | Vercel, Render, MongoDB Atlas, cron-job.org |
+| Design | Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono, Phosphor icons |
 
-Why MongoDB? We need two things from a database: a unique index and transactions. MongoDB has both, and its
-free tier is a replica set, which transactions need. PostgreSQL would have worked as well.
+## Local setup
 
-## Run it locally
+You need Node 22 or newer. The full setup also needs a MongoDB **replica set**, because bookings use
+transactions. A free Atlas cluster is one.
 
-You need Node 22 or newer. For the site alone, with a mock API in the browser:
+```bash
+git clone https://github.com/AdhityaSreenivas/slotwise.git
+cd slotwise
+```
+
+**Only the website, with a mock API**
 
 ```bash
 cd frontend
@@ -85,60 +162,82 @@ npm ci
 npm run dev:mock          # http://localhost:5173
 ```
 
-For everything you also need a MongoDB **replica set**: a free Atlas cluster, or a local
-`mongod --replSet rs0` after `rs.initiate()` in mongosh.
+**Everything**
 
 ```bash
 cd backend
 npm ci
-cp .env.example .env      # fill in MONGODB_URI, JWT_SECRET and CRON_SECRET
+cp .env.example .env      # fill in the variables below
 npm run seed              # sample data, prints the check-in codes
 npm run dev               # http://localhost:4000/api/v1/health
+```
 
+```bash
 # in a second terminal
 cd frontend
 npm ci
-npm run dev               # http://localhost:5173, uses the local API
+npm run dev               # http://localhost:5173
 ```
 
-Variables, scripts and deployment: [backend/README.md](backend/README.md) and
+| Where | Variables |
+| --- | --- |
+| Backend, required | `MONGODB_URI`, `JWT_SECRET`, `CRON_SECRET` |
+| Backend, optional | `FRONTEND_ORIGINS`, `ALLOWED_EMAIL_DOMAINS`, `VERIFY_EMAIL`, `SMTP_URL`, `EMAIL_FROM`, `PORT`, `TRUST_PROXY_HOPS`, `LOG_LEVEL` |
+| Frontend | `VITE_API_URL`, `VITE_USE_MOCKS` |
+
+Details and deployment steps: [backend/README.md](backend/README.md) and
 [frontend/README.md](frontend/README.md).
 
 ### Tests
 
 ```bash
-cd backend  && npm run lint && npm run typecheck && npm test
-cd frontend && npm run lint && npm run typecheck && npm test && npm run e2e
-cd backend  && npm run race -- https://slotwise-acma.onrender.com   # 50 bookings for one slot
+# in backend/
+npm test
+npm run race -- https://slotwise-acma.onrender.com
+
+# in frontend/
+npm test
+npx playwright install chromium   # once
+npm run e2e
 ```
 
-The backend tests run against a real MongoDB replica set in memory. The results are in [REPORT.md](REPORT.md),
-and a separate check of the live server is in [TEST-REPORT.md](TEST-REPORT.md).
+## API overview
 
-## Known limits
+Paths start with `/api/v1`. The full contract is in [API.md](API.md).
 
-We would rather name these than have you find them. The site lists them next to each
-[edge case](https://slotwise-chi-coral.vercel.app/edge-cases).
-
-- A photo of the printed code in a chat allows check-in from anywhere until staff change the code.
-- Confirming an email address is built but switched off here, because the sample addresses have no mailboxes.
-  Until a campus turns it on, one person can register several campus addresses.
-- Entries on paper are invisible until the caretaker types them in.
-- Reminders and offers reach people outside the app only when a mail server is connected.
-- The app books one slot at a time, although the API accepts longer ranges.
+| Endpoint | Access | Purpose |
+| --- | --- | --- |
+| `GET /resources/:id/availability` | Public | Slots of one day |
+| `POST /auth/login` | Public | Sign in |
+| `POST /bookings` | Student | Book, safe to retry |
+| `POST /bookings/:id/cancel` | Owner | Cancel, and say if it cost a strike |
+| `POST /bookings/:id/check-in` | Owner | Check in with the venue code |
+| `POST /waitlist` | Student | Join the line for a slot |
+| `POST /waitlist/:id/accept` | Owner | Take an offered slot |
+| `POST /admin/walk-ins` | Staff | Add someone from the paper register |
+| `POST /admin/blocks` | Admin | Close a time and notify people |
+| `GET /admin/audit` | Admin | Who changed what, and why |
 
 ## AI tools used
 
-We used AI coding assistants, and disclose them here as the rules ask:
+Disclosed as the rules require. We set the requirements and the design direction, and reviewed the result.
 
-- **Claude Code**: building the backend and the frontend, tests and documentation.
-- **Google Antigravity**: testing.
-- **OpenCode**: review.
+- **Claude Code:** wrote much of the backend, frontend, tests and documentation, and the video's motion graphics.
+- **Google Antigravity:** testing, and capturing and editing the demo video.
+- **OpenCode:** code review.
 
-Commits with the author "Claude" were made by Claude Code from our specification.
+## Team
 
-## Credits
+**Perfectionists**, Jain University
 
-Open-source libraries: see [backend/README.md](backend/README.md#open-source-libraries) and
-[frontend/README.md](frontend/README.md#credits). The photos are from Unsplash and do not show the real venues.
-All people and bookings are sample data.
+- **Adhitya Sreenivas S**, Team Leader, backend: [@AdhityaSreenivas](https://github.com/AdhityaSreenivas)
+- **Alshadh S**, frontend: [@alshadnjr](https://github.com/alshadnjr)
+
+Built for Dev Duel, Elan & nVision 2027, IIT Hyderabad.
+
+Photos are from Unsplash and do not show the real venues. All people and bookings are sample data. Library
+credits: [backend](backend/README.md#open-source-libraries), [frontend](frontend/README.md#credits).
+
+## License
+
+No open-source license has been chosen yet. All rights reserved by the authors.
