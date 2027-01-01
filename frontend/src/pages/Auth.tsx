@@ -95,7 +95,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         <Link to="/" className="display relative z-10 flex min-h-11 w-max items-center text-2xl">
           Slotwise
         </Link>
-        <Tiles className="max-md:absolute max-md:-right-16 max-md:-bottom-14 max-md:w-96 md:-mx-10 md:w-[calc(100%+80px)]" />
+        <Tiles className="max-md:absolute max-md:-right-28 max-md:-bottom-16 max-md:w-96 md:-mx-10 md:w-[calc(100%+80px)]" />
         <div className="max-md:hidden">
           <Facts />
         </div>

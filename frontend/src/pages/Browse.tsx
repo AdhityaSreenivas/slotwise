@@ -1,17 +1,15 @@
+import { ArrowUpRight } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvailabilities, useResources } from '../api/hooks';
 import type { Resource } from '../api/schemas';
-import { Button, Empty, Problem, Skeleton, Title } from '../components/ui';
+import { Button, Empty, Pills, Problem, Skeleton, Title } from '../components/ui';
+import { iconFor, kinds } from '../lib/kinds';
 import { dateKey, time } from '../lib/time';
-import { duration, outExpo, spring } from '../styles/motion';
+import { duration, outExpo } from '../styles/motion';
 
-const kinds = [
-  ['court', 'Courts'],
-  ['equipment', 'Equipment'],
-  ['room', 'Rooms'],
-] as const;
+const filters = (Object.keys(kinds) as Resource['type'][]).map((k) => [k, kinds[k].label] as const);
 let entered = false; // Cards stagger in on the first visit only.
 
 export default function Browse() {
@@ -27,26 +25,9 @@ export default function Browse() {
 
   return (
     <>
-      <Title>What is free</Title>
-      <div role="group" aria-label="Type" className="mb-4 flex flex-wrap gap-2">
-        {kinds.map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={kind === value}
-            onClick={() => setKind(value)}
-            className={`relative min-h-11 rounded-full border border-line px-4 font-semibold ${kind === value ? 'text-white' : 'bg-card'}`}
-          >
-            {kind === value && (
-              <motion.span
-                layoutId="chip"
-                transition={spring}
-                className="absolute inset-0 rounded-full bg-electric"
-              />
-            )}
-            <span className="relative">{label}</span>
-          </button>
-        ))}
+      <Title>What do you want to play with?</Title>
+      <div className="mb-6">
+        <Pills label="Type" id="chip" value={kind} options={filters} onChange={setKind} />
       </div>
       {resources.isError && !resources.data && (
         <Empty text="The list did not load.">
@@ -56,51 +37,55 @@ export default function Browse() {
       )}
       {resources.data && !list.length && (
         <Empty text="Nothing of this type yet.">
-          <Button look="quiet" onClick={() => setKind('court')}>
-            Show courts
-          </Button>
+          <Button onClick={() => setKind('court')}>Show sports</Button>
         </Empty>
       )}
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {resources.isPending &&
           [0, 1, 2].map((i) => (
             <li key={i}>
-              <Skeleton className="h-32" />
+              <Skeleton className="h-80" />
             </li>
           ))}
         {list.map((r, i) => {
           const free = days[i]?.data?.slots.filter((s) => s.status === 'free');
+          const Icon = iconFor(r);
           return (
             <motion.li
               key={r.id}
-              initial={first ? { opacity: 0, y: 8 } : false}
+              initial={first ? { opacity: 0, y: 24 } : false}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: duration.ui, ease: outExpo, delay: i * 0.04 }}
-              whileTap={{ scale: 0.98 }}
+              transition={{ duration: duration.sheet, ease: outExpo, delay: i * 0.04 }}
             >
               <Link
                 to={`/r/${r.id}`}
-                className="block min-h-32 rounded-2xl border border-line bg-card p-4 hover:bg-haze"
+                className="group block overflow-hidden rounded-card bg-card shadow-float transition-transform duration-200 hover:-translate-y-1 active:scale-[0.96]"
               >
-                <h2 className="text-xl">{r.name}</h2>
-                <p className="text-sm text-muted">{r.location}</p>
-                {free ? (
-                  <p className="mt-3 text-sm">
-                    <span className="font-mono text-base font-medium text-electric">
-                      {free.length} free today
-                    </span>
-                    <br />
-                    {free[0] ? (
-                      <>
-                        Next: <span className="font-mono">{time(free[0].start)}</span>
-                      </>
-                    ) : (
-                      'Try another day'
-                    )}
-                  </p>
-                ) : (
-                  <Skeleton className="mt-3 h-10" />
-                )}
+                <div
+                  className={`relative flex h-36 items-end justify-between overflow-hidden p-5 sm:h-48 ${kinds[r.type].tone}`}
+                >
+                  <ArrowUpRight size={28} weight="bold" aria-hidden />
+                  <Icon
+                    aria-hidden
+                    weight="duotone"
+                    className="absolute -top-3 -right-4 size-40 transition-transform duration-200 group-hover:rotate-8 group-active:rotate-8 sm:size-52"
+                  />
+                </div>
+                <div className="p-5">
+                  <h2 className="text-2xl">{r.name}</h2>
+                  <p className="mt-1 text-sm text-muted">{r.location}</p>
+                  {free ? (
+                    <p className="mt-4 flex items-baseline justify-between gap-2 font-mono text-sm">
+                      <span className="text-base font-medium">
+                        {free.length > 0 && <i aria-hidden className="live-dot mr-2 text-pulse" />}
+                        {free.length} free today
+                      </span>
+                      <span>{free[0] ? `next ${time(free[0].start)}` : 'try another day'}</span>
+                    </p>
+                  ) : (
+                    <Skeleton className="mt-4 h-6" />
+                  )}
+                </div>
               </Link>
             </motion.li>
           );
