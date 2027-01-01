@@ -12,12 +12,12 @@
 <p align="center">
   <a href="https://slotwise.perfectionists.me"><strong>Live app</strong></a> |
   <a href="https://slotwise-acma.onrender.com/api/v1/health">API health</a> |
-  <a href="VIDEO_URL">Demo video</a> |
+  <a href="https://github.com/alshadnjr/slotwise/releases/download/demo-video/slotwise_devduel_r1_v3.mp4">Demo video</a> |
   <a href="#team">Team</a>
 </p>
 
 <p align="center">
-  <a href="VIDEO_URL"><img src="docs/assets/thumbnail.png" alt="Watch the Slotwise demo video" width="720"></a>
+  <a href="https://github.com/alshadnjr/slotwise/releases/download/demo-video/slotwise_devduel_r1_v3.mp4"><img src="docs/assets/thumbnail.png" alt="Watch the Slotwise demo video" width="720"></a>
 </p>
 
 Slotwise replaces a WhatsApp group and a Google Form with one live timetable. Anyone can see what is free,
