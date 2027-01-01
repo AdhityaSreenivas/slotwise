@@ -387,3 +387,25 @@ button:not(:disabled) {
     transform: none !important;
   }
 }
+
+/* With full motion the two headlines, and the chat and the board, share one place. */
+.cinema .was {
+  position: absolute;
+  inset: 0;
+}
+.cinema .board {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  align-content: center;
+}
+.cinema .thread {
+  min-height: 400px;
+  justify-content: center;
+}
+.step .art {
+  transform-origin: 50% 80%;
+}
+.step.centred .art {
+  animation: wobble 1.4s ease-in-out 2;
+}

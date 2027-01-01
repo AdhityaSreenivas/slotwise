@@ -1,47 +1,29 @@
-import { useEffect, useState } from 'react';
+import { COLS, ringOf, useTiles } from '../lib/useTiles';
 
-const colours = ['fill-volt', 'fill-haze', 'fill-aqua'];
+const tops = ['fill-volt', 'fill-haze', 'fill-aqua'];
 
-/** Twelve isometric court tiles. One changes from free to booked every 2.4 s. */
-export default function Tiles() {
-  const [tiles, setTiles] = useState(() => [0, 1, 0, 2, 0, 0, 1, 0, 2, 0, 1, 0]);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => {
-      setTiles((now) => {
-        const free = now.flatMap((v, i) => (v === 0 ? [i] : []));
-        if (free.length < 3) return now.map((v) => (v === 1 ? 0 : v));
-        const pick = free[Math.floor(Math.random() * free.length)];
-        return now.map((v, i) => (i === pick ? 1 : v));
-      });
-    }, 2400);
-    return () => clearInterval(id);
-  }, []);
+/** The tile grid in SVG: used at sign in, and on the landing page when WebGL is not available. */
+export default function Tiles({ className = '' }: { className?: string }) {
+  const { tiles, last } = useTiles();
   return (
-    <svg
-      viewBox="0 0 400 260"
-      className="w-full"
-      role="img"
-      aria-label="A grid of courts, some free and some booked"
-    >
+    <svg viewBox="0 0 600 340" className={`drift ${className}`} aria-hidden>
       {tiles.map((state, i) => {
-        const col = i % 4;
-        const row = Math.floor(i / 4);
-        const x = 150 + (col - row) * 50;
-        const y = 40 + (col + row) * 30;
+        const col = i % COLS;
+        const row = Math.floor(i / COLS);
+        const lift = ((i * 7) % 5) * 5;
         return (
-          // The wave starts at the bottom left, so order by distance from that corner.
-          <g key={i} transform={`translate(${x} ${y})`}>
-            <g className="tile" data-wave={col + (2 - row)}>
-              <path d="M0 -26 L44 0 L0 26 L-44 0 Z" className={colours[state]} />
-              <path d="M-44 0 L0 26 L0 36 L-44 10 Z" className="fill-electric" />
-              <path d="M44 0 L0 26 L0 36 L44 10 Z" className="fill-night" />
+          <g
+            key={i}
+            transform={`translate(${240 + (col - row) * 54} ${44 + (col + row) * 27 - lift})`}
+          >
+            <g className="iso" style={{ animationDelay: `${ringOf(i) * 110}ms` }}>
+              <path d="M-48 0 L0 24 V42 L-48 18 Z" className="fill-electric" />
+              <path d="M48 0 L0 24 V42 L48 18 Z" className="fill-[#3d1496]" />
               <path
-                key={state}
-                d="M-16 0 L0 -9 L16 0 L0 9 Z"
-                className="tile-mark fill-night"
-                opacity={state ? 0.35 : 0}
+                d="M-5 -21.5 Q0 -24 5 -21.5 L44 -2.5 Q49 0 44 2.5 L5 21.5 Q0 24 -5 21.5 L-44 2.5 Q-49 0 -44 -2.5 Z"
+                className={tops[state]}
               />
+              {i === last && <circle key={last} r="7" className="iso fill-pulse" />}
             </g>
           </g>
         );

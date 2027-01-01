@@ -1,36 +1,38 @@
-import { useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { still } from '../styles/motion';
+import { useRipple } from './Ripple';
+import { buttonClass, Rolling } from './ui';
 
-/** Desktop: leans toward the pointer (8 px at most). Touch: a tap ripple. */
+/** Leans toward a mouse within 90 px. On touch it ripples instead. */
 export default function Magnetic({ to, children }: { to: string; children: string }) {
   const ref = useRef<HTMLAnchorElement>(null);
-  const [ripple, setRipple] = useState<{ x: number; y: number; id: number } | null>(null);
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const lean = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || still()) return;
-    const box = ref.current!.getBoundingClientRect();
-    const pull = (d: number, half: number) => Math.max(-8, Math.min(8, (d / half) * 8));
-    const x = pull(e.clientX - box.left - box.width / 2, box.width / 2);
-    const y = pull(e.clientY - box.top - box.height / 2, box.height / 2);
-    ref.current!.style.translate = `${x}px ${y}px`;
-  };
+  const { ripple, onPointerDown } = useRipple();
+  useEffect(() => {
+    if (still() || !matchMedia('(hover: hover)').matches) return;
+    const move = (e: PointerEvent) => {
+      const el = ref.current!;
+      const box = el.getBoundingClientRect();
+      const [px = 0, py = 0] = el.style.translate.split(' ').map(parseFloat);
+      const dx = e.clientX - (box.left - px + box.width / 2);
+      const dy = e.clientY - (box.top - py + box.height / 2);
+      const near = Math.abs(dx) < box.width / 2 + 90 && Math.abs(dy) < box.height / 2 + 90;
+      el.style.translate = near ? `${dx * 0.35}px ${dy * 0.35}px` : '0px 0px';
+    };
+    addEventListener('pointermove', move, { passive: true });
+    return () => removeEventListener('pointermove', move);
+  }, []);
   return (
     <Link
       ref={ref}
       to={to}
-      onPointerMove={lean}
-      onPointerLeave={() => (ref.current!.style.translate = '0 0')}
-      onPointerDown={(e) => {
-        if (e.pointerType === 'mouse' || still()) return;
-        const box = e.currentTarget.getBoundingClientRect();
-        setRipple({ x: e.clientX - box.left, y: e.clientY - box.top, id: Date.now() });
-      }}
-      className="relative inline-flex min-h-14 items-center overflow-hidden rounded-2xl bg-volt px-6 text-lg font-semibold text-void transition-[translate,scale] duration-150 active:scale-[0.97]"
+      onPointerDown={onPointerDown}
+      className={`${buttonClass()} min-h-16 px-8 text-xl transition-[translate,scale] duration-200`}
     >
-      {ripple && (
-        <span key={ripple.id} className="ripple" style={{ left: ripple.x, top: ripple.y }} />
-      )}
-      <span className="relative">{children}</span>
+      {ripple}
+      <span>
+        <Rolling>{children}</Rolling>
+      </span>
     </Link>
   );
 }
