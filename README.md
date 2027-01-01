@@ -1,18 +1,32 @@
-<h1 align="center">Slotwise</h1>
+<p align="center">
+  <a href="https://slotwise.perfectionists.me">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo-dark.svg">
+      <img src="docs/assets/logo.svg" alt="Slotwise" width="420">
+    </picture>
+  </a>
+</p>
 
-<p align="center"><strong>Campus booking for courts, lab gear and rooms. Book the court, not the argument.</strong></p>
+<h3 align="center">Campus booking for courts, lab gear and rooms.<br>Book the court, not the argument.</h3>
 
 <p align="center">
-  <a href="https://slotwise.perfectionists.me"><img alt="Live: online" src="https://img.shields.io/badge/live-online-C6FF3D?labelColor=0D0618"></a>
+  <a href="https://slotwise.perfectionists.me"><img alt="Open the live app" src="https://img.shields.io/badge/Open_the_live_app-7C3AED?style=for-the-badge" height="40"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/AdhityaSreenivas/slotwise/actions/workflows/ci.yml"><img alt="CI status" src="https://github.com/AdhityaSreenivas/slotwise/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="#proof"><img alt="Backend tests: 90 passed" src="https://img.shields.io/badge/backend_tests-90_passed-00D9C0?labelColor=0D0618"></a>
   <a href="#proof"><img alt="Lighthouse accessibility: 100" src="https://img.shields.io/badge/lighthouse_a11y-100-FFC83D?labelColor=0D0618"></a>
   <a href="#tech-stack"><img alt="Stack: React, Express, MongoDB" src="https://img.shields.io/badge/stack-React_%2B_Express_%2B_MongoDB-6C2BFF?labelColor=0D0618"></a>
 </p>
 
 <p align="center">
-  <a href="https://slotwise.perfectionists.me"><strong>Live app</strong></a> |
-  <a href="https://slotwise-acma.onrender.com/api/v1/health">API health</a> |
-  <a href="https://github.com/alshadnjr/slotwise/releases/download/demo-video/slotwise_devduel_r1_v3.mp4">Demo video</a> |
+  <a href="https://github.com/alshadnjr/slotwise/releases/download/demo-video/slotwise_devduel_r1_v3.mp4">Demo video</a> ·
+  <a href="#try-it-in-60-seconds">Try it</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#proof">Proof</a> ·
+  <a href="#local-setup">Setup</a> ·
+  <a href="https://slotwise-acma.onrender.com/api/v1/health">API health</a> ·
   <a href="#team">Team</a>
 </p>
 
