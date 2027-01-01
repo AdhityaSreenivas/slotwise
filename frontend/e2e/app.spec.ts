@@ -185,6 +185,7 @@ test('landing shows everything with reduced motion', async ({ page }) => {
     'How it works',
     'Check in with a code',
     'Badminton Court 1',
+    'Dhanya, SKCET',
     'Your slot is waiting.',
   ]) {
     const item = page.getByText(text, { exact: true }).first();
