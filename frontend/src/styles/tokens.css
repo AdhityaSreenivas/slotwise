@@ -1,0 +1,515 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-void: #0d0618;
+  --color-night: #1a0f33;
+  --color-electric: #6c2bff;
+  --color-pulse: #ff3d8b;
+  --color-volt: #c6ff3d;
+  --color-aqua: #00d9c0;
+  --color-sun: #ffc83d;
+  --color-coral: #ff5a4e;
+  --color-danger: #c2261b;
+  --color-paper: #fff9f2;
+  --color-card: #ffffff;
+  --color-ink: #150a26;
+  --color-muted: #5b5170;
+  --color-haze: #e9e3f5;
+  --color-off: #dcd7e2;
+  --color-line: rgb(21 10 38 / 0.1);
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --text-4xl: 44px;
+  --text-7xl: 72px;
+  --text-9xl: 112px;
+  --radius-card: 20px;
+  --shadow-float: 0 20px 60px -20px rgb(108 43 255 / 0.35);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+h1,
+h2,
+h3,
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  overflow-wrap: anywhere;
+}
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button:not(:disabled) {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-pulse);
+  outline-offset: 3px;
+}
+
+/* Buttons: the label rolls up and its copy rolls in. */
+.btn-label {
+  display: block;
+  transition: transform 120ms var(--ease-expo);
+}
+.btn-label[aria-hidden] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: translateY(110%);
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled) .btn-label {
+    transform: translateY(-160%);
+  }
+  .btn:hover:not(:disabled) .btn-label[aria-hidden] {
+    transform: none;
+  }
+}
+.ripple {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin: -12px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  animation: ripple 0.5s ease-out;
+}
+@keyframes ripple {
+  from {
+    opacity: 0.35;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(16);
+  }
+}
+
+.dots i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin: 0 3px;
+  border-radius: 9px;
+  background: currentColor;
+  animation: dot 0.8s infinite;
+}
+.dots i:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.dots i:nth-child(3) {
+  animation-delay: 0.24s;
+}
+@keyframes dot {
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+/* A flat two-colour pattern that marks booked slots. */
+.hatch {
+  background-color: var(--color-haze);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(108 43 255 / 0.13) 7px 9px
+  );
+}
+
+.field {
+  position: relative;
+  display: block;
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 22px 16px 6px;
+  font-size: 16px;
+  color: var(--color-ink);
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 14px 14px 4px 4px;
+  outline-offset: 3px;
+}
+.field select {
+  appearance: none;
+  padding-right: 40px;
+}
+.field > span {
+  position: absolute;
+  left: 17px;
+  top: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  transform-origin: left top;
+  transition: transform 220ms var(--ease-expo);
+  pointer-events: none;
+}
+.field input:placeholder-shown:not(:focus):not([type='date']) ~ span {
+  transform: translateY(10px) scale(1.33);
+}
+.field::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--color-electric);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 340ms var(--ease-expo);
+}
+.field:focus-within::after {
+  transform: none;
+}
+.field .ok {
+  position: absolute;
+  right: 14px;
+  top: 17px;
+  transform: scale(0);
+  transition: transform 220ms var(--ease-expo);
+}
+.field input:valid:not(:placeholder-shown) ~ .ok {
+  transform: none;
+}
+
+.skeleton {
+  background: var(--color-haze);
+  border-radius: 20px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.shake {
+  animation: shake 0.34s linear;
+}
+@keyframes beat {
+  0%,
+  88%,
+  100% {
+    transform: scale(1);
+  }
+  94% {
+    transform: scale(1.05);
+  }
+}
+.beat {
+  animation: beat 3s ease-in-out infinite;
+}
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9px;
+  background: currentColor;
+  animation: pulse 1.4s infinite;
+}
+@keyframes flash {
+  0%,
+  50% {
+    background-color: var(--color-pulse);
+  }
+}
+.lost {
+  animation:
+    shake 0.34s linear,
+    flash 0.34s linear;
+  outline: 3px solid var(--color-pulse);
+  outline-offset: 2px;
+}
+@keyframes jiggle {
+  25% {
+    transform: rotate(-16deg);
+  }
+  60% {
+    transform: rotate(12deg);
+  }
+}
+.jiggle {
+  animation: jiggle 0.32s ease-in-out 2;
+}
+@keyframes wobble {
+  50% {
+    transform: rotate(7deg) translateY(-8px);
+  }
+}
+.wobble {
+  animation: wobble 2.4s ease-in-out infinite;
+}
+@keyframes flip-in {
+  from {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+}
+.flip-in {
+  animation: flip-in 0.3s var(--ease-expo) backwards;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Landing */
+.drift {
+  animation: drift 10s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: perspective(900px) rotateX(-4deg) rotateY(-4deg);
+  }
+  to {
+    transform: perspective(900px) rotateX(4deg) rotateY(4deg);
+  }
+}
+.cue {
+  transform-origin: top;
+  animation: cue 1.8s var(--ease-expo) infinite;
+}
+@keyframes cue {
+  from {
+    transform: scaleY(0);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+.iso {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: iso-in 0.7s var(--ease-expo) backwards;
+}
+@keyframes iso-in {
+  from {
+    transform: translateY(40px) scale(0.5);
+    opacity: 0;
+  }
+}
+.iso path {
+  transition: fill 340ms;
+}
+.word-mask,
+.char-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.argue {
+  position: relative;
+  display: inline-block;
+}
+.argue i {
+  position: absolute;
+  inset: auto 0 -0.06em;
+  height: 0.09em;
+  border-radius: 9px;
+  background: var(--color-pulse);
+  transform-origin: left;
+}
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-card);
+}
+
+@media (hover: none) {
+  button:active:not(:disabled),
+  main a:active {
+    filter: brightness(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  .drift,
+  .cue,
+  .iso,
+  .ripple,
+  .wobble,
+  .live-dot,
+  .dots i {
+    animation: none;
+  }
+  .shake,
+  .beat,
+  .lost,
+  .skeleton,
+  .jiggle,
+  .flip-in {
+    animation: fade 150ms linear;
+  }
+  button:active,
+  a:active {
+    scale: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* With full motion the two headlines, and the chat and the board, share one place. */
+.cinema .was {
+  position: absolute;
+  inset: 0;
+}
+.cinema .board {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  align-content: center;
+}
+.cinema .thread {
+  min-height: 400px;
+  justify-content: center;
+}
+.step .art {
+  transform-origin: 50% 80%;
+}
+.step.centred .art {
+  animation: wobble 1.4s ease-in-out 2;
+}
+
+/* Photos */
+.photo {
+  transition: transform 600ms var(--ease-expo);
+}
+.group:hover .photo {
+  transform: scale(1.07) !important;
+}
+.ken {
+  animation: ken 14s ease-in-out infinite alternate;
+}
+@keyframes ken {
+  to {
+    transform: scale(1.14) translate(-2%, 2%);
+  }
+}
+@media (min-width: 768px) {
+  .photo-cut {
+    clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+.collage {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 900px;
+}
+.shot {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+}
+.shot-0 {
+  grid-column: span 2;
+}
+.cinema .collage {
+  position: absolute;
+  inset: 0;
+  display: block;
+  max-width: none;
+}
+.cinema .shot {
+  position: absolute;
+  border-radius: 24px;
+}
+.cinema .shot-0 {
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+.cinema .shot-1 {
+  left: 4%;
+  top: 6%;
+  width: 32%;
+}
+.cinema .shot-2 {
+  right: 4%;
+  top: 8%;
+  width: 30%;
+}
+.cinema .shot-3 {
+  left: 6%;
+  bottom: 6%;
+  width: 30%;
+}
+.cinema .shot-4 {
+  right: 5%;
+  bottom: 5%;
+  width: 33%;
+}
+.cinema .real-title span {
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 0.06em 0.2em 0.14em;
+  background: var(--color-void);
+  border-radius: 0.2em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ken {
+    animation: none;
+  }
+  .photo {
+    transform: none !important;
+  }
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+@media (max-width: 767px) {
+  .cinema .shot-1,
+  .cinema .shot-3 {
+    left: -12%;
+    width: 76%;
+  }
+  .cinema .shot-2,
+  .cinema .shot-4 {
+    right: -12%;
+    width: 76%;
+  }
+}

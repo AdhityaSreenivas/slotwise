@@ -67,3 +67,79 @@ Where the contract is silent, the backend does this. The frontend should know it
   A second advisory is about OIDC login, which Slotwise does not use. A third one, about mixed-up
   replies, is fixed by the pinned driver version 6.22.
 - The seeded offer lasts 12 hours and not 10 minutes, so that a demo can show it.
+
+## Frontend
+
+### What was built
+Landing page, sign in and register, browse, 7-day slot grid, booking with success and lost-race
+paths, my bookings with code check-in and late-cancel warning, waitlist with offer countdown,
+notifications, staff desk, admin (block, users, audit, stats), offline, suspended, empty, loading
+and not-found states, and a mock API for every endpoint in API.md.
+
+### First version: test results (2027-01-01, local, mock mode)
+- Typecheck, lint and build pass. 8 unit tests pass.
+- 16 Playwright tests pass (8 flows on Pixel 7 and Desktop Chrome), including no sideways scroll
+  at 360 px and no serious axe issues on each route tested.
+- `/app` initial JavaScript: 167.1 kB gzip.
+- Lighthouse, mobile emulation on a laptop: `/app` performance 97, accessibility 100;
+  `/` performance 100, accessibility 95. Measured on the mock build.
+
+### Not verified
+- Nothing has run against the real backend: responses, CORS and error codes are untested.
+- No real phone: frame rate, swipe, vibration, touch ripple and on-screen keyboard.
+- Safari and Firefox. Screen readers. Text at 200 percent.
+- Animated landing page: only checked by screenshots at 390 px and for console errors.
+- The Vercel deploy itself.
+
+### Missing from API.md
+- A blocked slot has no reason, so the grid shows "Blocked" without one.
+- No way to list blocks: a block can only be removed right after it is made.
+- No preview for a block: the affected list is worked out from the day's bookings.
+- No way to read the current check in code, only to rotate it.
+- Error codes and notification links listed in the backend section above are not in the contract.
+
+### Known limits
+- Changing resource rules (`PATCH /admin/resources/:id`) has no screen.
+- One slot per booking.
+- Lists show the first page only; the staff desk asks for 100 bookings a day.
+
+## Frontend redesign: Neon Campus (branch `frontend-redesign`)
+
+### What changed
+| Screen | Change |
+|---|---|
+| Landing | 3D tile campus, chat that shatters into a timetable, sideways steps, 50-request race, no-show hand-over, staff wipe, filling headline |
+| Sign in, register | Split screen with a live tile grid, floating labels, button that turns into a check |
+| Shell | Floating nav with a sliding pill, phone tab bar, bell that jiggles, offer card with a shrinking bar |
+| Browse | Colour-block cards, one colour per kind of resource |
+| Slot grid | Morning, afternoon and evening timetable, live "now" line, swipe between days |
+| Booking | Side panel or bottom sheet, aqua flood, flip-board time, calendar file, next free slots after a lost race |
+| My bookings, check in | Striped cards, swipe left to cancel, countdown ring, six code boxes |
+| Staff, admin, profile, 404 | Bookings table, confirm dialog, colour stat tiles, wobbling tile |
+
+Before: `frontend/screens/before/`. After: `frontend/screens/after/`. Both at 390 and 1440 px.
+
+Photos were added to the landing page, browse, resource pages and tickets: seven Unsplash pictures, 18 to
+79 kB each, chosen by resource name because the API has no images. They are not photos of the real venues.
+Credits are in `frontend/README.md`.
+
+### Bug found and fixed
+After signing in, the app still showed "Sign in" until a reload. The first version on `frontend` has this bug.
+A test now covers it.
+
+### Results (local, mock mode)
+- 18 Playwright tests (Pixel 7 and Desktop Chrome), 8 unit tests, lint, typecheck and build pass.
+- gzip: main bundle 154 kB, landing 66 kB, 3D scene 160 kB (landing only), Lottie 53 kB (after a booking).
+- Lighthouse mobile emulation, with a GPU: landing 92, `/app` 94. Sign in 98 before the photos were added.
+  Accessibility 95, 100, 100. Landing with software rendering was 81 before the last speed fix, not remeasured.
+
+### Differences from the brief
+- The check in code is not shown after booking. API.md never sends it to students: it is printed at the
+  venue. The flip board shows the booked time, and the button copies the booking details.
+- Blocked slots show no reason, because the API sends none.
+- Cards say "free today", not "free now", because that is what the number counts.
+- On phones "Cancel booking" stays visible next to the swipe, so nobody has to discover a gesture.
+- No bloom pass: volt tiles glow with their own material, which saves a post-processing library.
+
+### Not verified
+Real phones (frame rate, gyroscope, swipe), Safari and Firefox, and this branch against the live backend.
