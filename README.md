@@ -16,3 +16,11 @@ Node 22, TypeScript, Express 5 and MongoDB, in [backend/](backend/README.md).
   Every one of these actions is in an audit log.
 
 [Set up and deploy](backend/README.md) | [Architecture](docs/ARCHITECTURE.md) | [Report](REPORT.md)
+
+## Frontend
+
+React and TypeScript, in [frontend/](frontend/README.md): see what is free without signing in,
+book in two taps, check in with the venue code, waitlist offers, a staff desk and admin tools.
+It runs on its own with a mock API for demos.
+
+[Set up and deploy](frontend/README.md) | [Design](frontend/DESIGN.md)
