@@ -132,7 +132,7 @@ function BlockTime() {
         </Button>
       </form>
       {preview && !create.data && (
-        <div className="mt-4 space-y-2 rounded-xl bg-mist p-3" role="status">
+        <div className="mt-4 space-y-2 rounded-xl bg-haze p-3" role="status">
           <p className="font-semibold">
             {day.isPending
               ? 'Looking for bookings'
@@ -188,7 +188,7 @@ function UserRow({ user }: { user: s.User }) {
     clear.mutate(undefined, { onSuccess: () => setReason('') });
   };
   return (
-    <li className="space-y-2 border-t border-haze py-3">
+    <li className="space-y-2 border-t border-line py-3">
       <p>
         <span className="font-semibold">{user.name}</span>{' '}
         <span className="break-all text-sm text-muted">{user.email}</span>
@@ -250,7 +250,7 @@ function Audit() {
       {audit.data?.entries.length === 0 && <p className="text-muted">No staff actions yet.</p>}
       <ul>
         {audit.data?.entries.map((e) => (
-          <li key={e.id} className="border-t border-haze py-2 text-sm">
+          <li key={e.id} className="border-t border-line py-2 text-sm">
             <span className="font-mono">
               {dayLabel(e.createdAt)} {time(e.createdAt)}
             </span>{' '}

@@ -13,7 +13,7 @@ export default class Boundary extends Component<{ children: ReactNode }, { faile
         <p className="mb-3">This page did not load.</p>
         <button
           type="button"
-          className="min-h-11 rounded-xl bg-tide px-4 font-semibold text-deep"
+          className="min-h-11 rounded-xl bg-volt px-4 font-semibold text-void"
           onClick={() => location.reload()}
         >
           Reload

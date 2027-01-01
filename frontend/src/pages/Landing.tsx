@@ -25,7 +25,7 @@ const chat = [
 function Section({ children, dark }: { children: ReactNode; dark?: boolean }) {
   return (
     <section className={`relative px-4 py-16 ${dark ? 'on-dark text-white' : 'text-ink'}`}>
-      <div aria-hidden className={`wipe absolute inset-0 ${dark ? 'bg-plum' : 'bg-paper'}`} />
+      <div aria-hidden className={`wipe absolute inset-0 ${dark ? 'bg-night' : 'bg-paper'}`} />
       <div className="relative mx-auto max-w-5xl">{children}</div>
     </section>
   );
@@ -204,7 +204,7 @@ export default function Landing() {
                     key={text}
                     data-x={x}
                     data-y={y}
-                    className={`bubble rounded-2xl bg-plum px-4 py-2 ${side}`}
+                    className={`bubble rounded-2xl bg-night px-4 py-2 ${side}`}
                   >
                     {text}
                   </li>
@@ -215,7 +215,7 @@ export default function Landing() {
               <h2 className="mb-2 text-2xl">After</h2>
               <p className="font-semibold">Badminton Court 2</p>
               <p className="font-mono">6:00 PM to 7:00 PM</p>
-              <p className="mt-3 rounded-xl bg-tide p-3 font-semibold text-deep">
+              <p className="mt-3 rounded-xl bg-volt p-3 font-semibold text-void">
                 One slot, one owner.
               </p>
             </div>
@@ -226,8 +226,8 @@ export default function Landing() {
           <h2 className="mb-6 text-3xl">How it works</h2>
           <ol className="steps grid grid-cols-1 gap-4 md:grid-cols-3">
             {steps.map(([title, number, text]) => (
-              <li key={title} className="step rounded-2xl border border-haze bg-card p-5">
-                <span className="count font-mono text-5xl text-violet">{number}</span>
+              <li key={title} className="step rounded-2xl border border-line bg-card p-5">
+                <span className="count font-mono text-5xl text-electric">{number}</span>
                 <h3 className="mt-2 text-xl">{title}</h3>
                 <p className="text-muted">{text}</p>
               </li>
@@ -251,7 +251,7 @@ export default function Landing() {
                   className="block min-h-24 rounded-2xl bg-card p-4 text-ink active:scale-[0.97]"
                 >
                   <span className="block font-semibold">{r.name}</span>
-                  <span className="font-mono text-tide-ink">
+                  <span className="font-mono text-electric">
                     {days[i]?.data
                       ? `${days[i].data.slots.filter((s) => s.status === 'free').length} free today`
                       : 'Checking'}

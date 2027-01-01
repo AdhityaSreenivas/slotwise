@@ -34,7 +34,7 @@ export default function ResourcePage() {
 
   return (
     <>
-      <Link to="/app" className="inline-block min-h-11 py-2 font-semibold text-tide-ink">
+      <Link to="/app" className="inline-block min-h-11 py-2 font-semibold text-electric">
         Back to all
       </Link>
       {resource.data ? (
@@ -60,7 +60,7 @@ export default function ResourcePage() {
                 <motion.span
                   layoutId="day"
                   transition={spring}
-                  className="absolute inset-0 rounded-xl bg-violet"
+                  className="absolute inset-0 rounded-xl bg-electric"
                 />
               )}
               <span className="relative block font-semibold">{i === 0 ? 'Today' : weekday}</span>

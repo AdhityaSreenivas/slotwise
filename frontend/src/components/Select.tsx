@@ -1,3 +1,4 @@
+import { CaretDown } from '@phosphor-icons/react';
 import type { SelectHTMLAttributes } from 'react';
 
 export default function Select({
@@ -6,14 +7,10 @@ export default function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement> & { label: string }) {
   return (
-    <label className="block text-sm font-semibold">
-      {label}
-      <select
-        {...rest}
-        className="mt-1 block min-h-11 w-full min-w-0 rounded-xl border border-haze bg-card px-3 text-base font-normal text-ink"
-      >
-        {children}
-      </select>
+    <label className="field">
+      <select {...rest}>{children}</select>
+      <span>{label}</span>
+      <CaretDown aria-hidden weight="bold" className="pointer-events-none absolute top-5 right-4" />
     </label>
   );
 }

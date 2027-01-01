@@ -57,7 +57,7 @@ function Cancel({ booking, onClose }: { booking: Booking; onClose: () => void })
           {booking.resourceName}, {dayLabel(booking.start)} at {time(booking.start)}.
         </p>
         {late && (
-          <p className="rounded-xl bg-amber p-3 font-semibold text-night">
+          <p className="rounded-xl bg-sun p-3 font-semibold text-void">
             This counts as a strike. It is less than {lead} minutes before the start.
           </p>
         )}
@@ -142,7 +142,7 @@ export default function Me() {
         <Empty text={when === 'upcoming' ? 'You have nothing booked.' : 'No past bookings yet.'}>
           <Link
             to="/app"
-            className="inline-block min-h-11 py-2 font-semibold text-tide-ink underline"
+            className="inline-block min-h-11 py-2 font-semibold text-electric underline"
           >
             See what is free
           </Link>

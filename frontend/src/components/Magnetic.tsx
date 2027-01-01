@@ -25,7 +25,7 @@ export default function Magnetic({ to, children }: { to: string; children: strin
         const box = e.currentTarget.getBoundingClientRect();
         setRipple({ x: e.clientX - box.left, y: e.clientY - box.top, id: Date.now() });
       }}
-      className="relative inline-flex min-h-14 items-center overflow-hidden rounded-2xl bg-tide px-6 text-lg font-semibold text-deep transition-[translate,scale] duration-150 active:scale-[0.97]"
+      className="relative inline-flex min-h-14 items-center overflow-hidden rounded-2xl bg-volt px-6 text-lg font-semibold text-void transition-[translate,scale] duration-150 active:scale-[0.97]"
     >
       {ripple && (
         <span key={ripple.id} className="ripple" style={{ left: ripple.x, top: ripple.y }} />

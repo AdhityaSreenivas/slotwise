@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const colours = ['fill-tide', 'fill-haze', 'fill-sapphire'];
+const colours = ['fill-volt', 'fill-haze', 'fill-aqua'];
 
 /** Twelve isometric court tiles. One changes from free to booked every 2.4 s. */
 export default function Tiles() {
@@ -34,8 +34,8 @@ export default function Tiles() {
           <g key={i} transform={`translate(${x} ${y})`}>
             <g className="tile" data-wave={col + (2 - row)}>
               <path d="M0 -26 L44 0 L0 26 L-44 0 Z" className={colours[state]} />
-              <path d="M-44 0 L0 26 L0 36 L-44 10 Z" className="fill-violet" />
-              <path d="M44 0 L0 26 L0 36 L44 10 Z" className="fill-plum" />
+              <path d="M-44 0 L0 26 L0 36 L-44 10 Z" className="fill-electric" />
+              <path d="M44 0 L0 26 L0 36 L44 10 Z" className="fill-night" />
               <path
                 key={state}
                 d="M-16 0 L0 -9 L16 0 L0 9 Z"

@@ -8,7 +8,7 @@ export default function NotFound() {
       <Empty text="There is nothing at this address.">
         <Link
           to="/app"
-          className="inline-block min-h-11 py-2 font-semibold text-tide-ink underline"
+          className="inline-block min-h-11 py-2 font-semibold text-electric underline"
         >
           See what is free
         </Link>

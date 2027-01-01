@@ -77,7 +77,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       </Card>
       <p className="mt-4 text-center">
         <Link
-          className="inline-block min-h-11 py-2 font-semibold text-tide-ink underline"
+          className="inline-block min-h-11 py-2 font-semibold text-electric underline"
           to={register ? '/login' : '/register'}
           state={{ from }}
         >
