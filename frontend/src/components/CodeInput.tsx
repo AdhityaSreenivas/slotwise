@@ -23,7 +23,7 @@ export default function CodeInput({
     if (clean) boxes.current[Math.min(5, from + clean.length)]?.focus();
   };
   return (
-    <div role="group" aria-label="Check in code" className="flex gap-1">
+    <div role="group" aria-label="Check in code" className="flex gap-2">
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <input
           key={i}
@@ -43,7 +43,7 @@ export default function CodeInput({
           onKeyDown={(e) => {
             if (e.key === 'Backspace' && !value[i]?.trim()) boxes.current[i - 1]?.focus();
           }}
-          className="h-12 w-full min-w-0 rounded-lg border border-line bg-card text-center font-mono text-xl"
+          className={`h-16 w-full min-w-0 rounded-xl border-2 text-center font-mono text-2xl font-medium transition-transform duration-200 ${value[i]?.trim() ? 'scale-105 border-electric bg-volt text-void' : 'border-line bg-haze'}`}
         />
       ))}
     </div>
