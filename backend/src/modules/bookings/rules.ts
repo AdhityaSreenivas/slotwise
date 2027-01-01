@@ -100,6 +100,18 @@ export async function assertUserLimits(
     );
   }
 
+  // Holding two courts at one hour keeps a place from someone else. The same resource is left to
+  // the slot claims, which answer SLOT_TAKEN.
+  const elsewhere = await Booking.exists({
+    ...mine,
+    resourceId: { $ne: resource._id },
+    start: { $lt: end },
+    end: { $gt: start },
+  }).session(session);
+  if (elsewhere) {
+    throw ruleViolation('twoPlacesAtOnce', 'You already have a booking at this time.');
+  }
+
   const dayStart = campusDayStart(start);
   const sameType = await Resource.find({ type: resource.type }, '_id', { session }).lean();
   const sameDay = await Booking.find(

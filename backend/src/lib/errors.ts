@@ -8,6 +8,7 @@ export type RuleName =
   | 'maxMinutesPerDay'
   | 'outsideHours'
   | 'inPast'
+  | 'twoPlacesAtOnce'
   | 'notOnSlotBoundary';
 
 export class AppError extends Error {

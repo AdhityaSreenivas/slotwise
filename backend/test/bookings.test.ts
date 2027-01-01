@@ -103,6 +103,17 @@ describe('idempotency', () => {
     expect(codeOf(bad)).toBe('VALIDATION');
   });
 
+  it('refuses a key that was already used for a different booking', async () => {
+    const api = client();
+    const user = await makeUser();
+    const court = await makeResource();
+    const key = { 'Idempotency-Key': randomUUID() };
+    await api.post('/bookings', user, slot(court, 1, '17:00', '18:00'), key);
+    const other = await api.post('/bookings', user, slot(court, 1, '18:00', '19:00'), key);
+    expect([other.status, codeOf(other)]).toEqual([409, 'IDEMPOTENCY_KEY_REUSED']);
+    expect(await Booking.countDocuments()).toBe(1);
+  });
+
   it('does not store a failure, so the same key can be tried again', async () => {
     const api = client();
     const court = await makeResource();
@@ -157,6 +168,19 @@ describe('rules', () => {
     expect(res.body).toMatchObject({ error: { details: { rule: 'maxMinutesPerDay', used: 120 } } });
     await book(user, await makeResource({ rules, type: 'room' }), 1, '17:00');
     await book(user, other, 2, '17:00');
+  });
+
+  it('refuses a second place at the same hour, also when both are booked at once', async () => {
+    const api = client();
+    const user = await makeUser();
+    const [court, lab] = [await makeResource(), await makeResource({ name: 'Lab', type: 'room' })];
+    const both = await Promise.all(
+      [court, lab].map((place) => api.post('/bookings', user, slot(place, 1, '17:00', '18:00'))),
+    );
+    expect(both.map((res) => res.status).sort()).toEqual([201, 422]);
+    const refused = both.find((res) => res.status === 422)!;
+    expect(refused.body).toMatchObject({ error: { details: { rule: 'twoPlacesAtOnce' } } });
+    expect((await api.post('/bookings', user, slot(lab, 1, '18:00', '19:00'))).status).toBe(201);
   });
 
   it('refuses a suspended user until the suspension ends', async () => {
@@ -264,13 +288,28 @@ describe('cancelling', () => {
     expect(await profile()).toMatchObject({ user: { strikes: 2, suspendedUntil: null } });
 
     const second = await book(user, court, 0, '17:00');
+    travelTo(0, '16:06'); // Past the five minutes in which a mistap is forgiven.
     await api.post(`/bookings/${second.id}/cancel`, user);
     expect(await profile()).toMatchObject({
-      user: { strikes: 3, suspendedUntil: at(7, '16:01') },
+      user: { strikes: 3, suspendedUntil: at(7, '16:06') },
     });
     const types = (await Notification.find({ userId: user.id })).map((item) => item.type);
     expect(count(types, 'strike')).toBe(2);
     expect(count(types, 'suspended')).toBe(1);
+  });
+
+  it('forgives a mistap: no strike in the first five minutes, even close to the start', async () => {
+    const api = client();
+    const user = await makeUser();
+    const court = await makeResource();
+    const quick = await book(user, court, 0, '10:00');
+    travelTo(0, '09:04');
+    const undone = await api.post(`/bookings/${quick.id}/cancel`, user);
+    expect(undone.body).toMatchObject({ strikeAdded: false });
+    const kept = await book(user, court, 0, '10:00');
+    travelTo(0, '09:09');
+    const late = await api.post(`/bookings/${kept.id}/cancel`, user);
+    expect(late.body).toMatchObject({ strikeAdded: true });
   });
 
   it('cancels once when tapped twice at the same moment', async () => {
