@@ -22,6 +22,13 @@ export const useDayBookings = (date: string, resourceId = '') =>
     refetchInterval: 20_000,
   });
 
+const pill: Record<s.Booking['status'], string> = {
+  confirmed: 'bg-volt',
+  checked_in: 'bg-aqua',
+  cancelled: 'bg-off',
+  no_show: 'bg-sun',
+  admin_cancelled: 'bg-off',
+};
 const live = (b: s.Booking) => b.status === 'confirmed' || b.status === 'checked_in';
 
 function Detail({ booking, onClose }: { booking: s.Booking; onClose: () => void }) {
@@ -37,7 +44,7 @@ function Detail({ booking, onClose }: { booking: s.Booking; onClose: () => void 
     cancel.mutate(undefined, { onSuccess: onClose });
   };
   return (
-    <Sheet title={booking.userName} onClose={onClose}>
+    <Sheet confirm title={booking.userName} onClose={onClose}>
       <div className="space-y-3">
         <p className="font-mono">
           {booking.resourceName}, {time(booking.start)} to {time(booking.end)}
@@ -99,7 +106,7 @@ function WalkIn({ resources, date }: { resources: s.Resource[]; date: string }) 
   };
   return (
     <Card>
-      <h2 className="mb-3 text-xl">Walk-in entry</h2>
+      <h2 className="mb-3 text-2xl">Walk-in entry</h2>
       <p className="mb-3 text-sm text-muted">For people on the paper register.</p>
       <form onSubmit={submit} className="space-y-3">
         <Select label="Resource" value={resourceId} onChange={(e) => setChosen(e.target.value)}>
@@ -143,7 +150,7 @@ function Rotate({ resources }: { resources: s.Resource[] }) {
   );
   return (
     <Card className="space-y-3">
-      <h2 className="text-xl">Check in code</h2>
+      <h2 className="text-2xl">Check in code</h2>
       <p className="text-sm text-muted">
         A new code replaces the old one at once. Print it and put it up at the venue.
       </p>
@@ -169,7 +176,7 @@ function Rotate({ resources }: { resources: s.Resource[] }) {
         <p
           role="status"
           aria-label={`New code ${rotate.data.checkInCode}`}
-          className="flex gap-1 overflow-hidden font-mono text-4xl"
+          className="flex gap-1 overflow-hidden rounded-card bg-void px-5 py-3 font-mono text-4xl font-medium text-volt"
         >
           {[...rotate.data.checkInCode].map((c, i) => (
             <motion.span
@@ -222,7 +229,7 @@ export default function Staff() {
         />
       </div>
       <Card className="mb-4">
-        <h2 className="mb-2 text-xl">Timeline, {dayLabel(`${date}T12:00:00+05:30`)}</h2>
+        <h2 className="mb-4 text-2xl">Timeline, {dayLabel(`${date}T12:00:00+05:30`)}</h2>
         {!bookings.data || !resources.data ? (
           <Skeleton className="h-48" />
         ) : (
@@ -267,7 +274,7 @@ export default function Staff() {
                           type="button"
                           onClick={() => setOpen(b)}
                           aria-label={`${b.userName}, ${r.name}, ${time(b.start)}`}
-                          className={`absolute inset-y-0.5 min-w-11 overflow-hidden rounded border border-electric px-1 text-left text-xs ${b.status === 'checked_in' ? 'bg-volt text-void' : 'bg-haze'}`}
+                          className={`absolute inset-y-1 min-w-11 overflow-hidden rounded-lg px-2 text-left text-xs font-semibold text-void ${b.status === 'checked_in' ? 'bg-aqua' : 'bg-volt'}`}
                           style={place(b.start, b.end)}
                         >
                           {b.userName}
@@ -280,6 +287,56 @@ export default function Staff() {
           </div>
         )}
       </Card>
+      {bookings.data && bookings.data.length > 0 && (
+        <div
+          role="region"
+          aria-label="Bookings table"
+          tabIndex={0}
+          className="mb-4 max-h-96 overflow-auto rounded-card border border-line bg-card"
+        >
+          <table className="w-full min-w-[36rem] text-left text-sm">
+            <thead className="sticky top-0 z-10 bg-void text-white">
+              <tr>
+                {['Time', 'Who', 'Where', 'Status', 'Action'].map((h) => (
+                  <th key={h} scope="col" className="px-5 py-3 font-semibold">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {[...bookings.data]
+                .sort((a, b) => a.start.localeCompare(b.start))
+                .map((b) => (
+                  <tr key={b.id} className="border-t border-line hover:bg-paper">
+                    <td className="px-5 py-2 font-mono font-medium">{time(b.start)}</td>
+                    <td className="px-5 py-2 font-semibold">{b.userName}</td>
+                    <td className="px-5 py-2">{b.resourceName}</td>
+                    <td className="px-5 py-2">
+                      <span
+                        className={`rounded-full px-3 py-1 font-semibold text-void ${pill[b.status]}`}
+                      >
+                        {b.status.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-5 py-2">
+                      {live(b) && (
+                        <button
+                          type="button"
+                          onClick={() => setOpen(b)}
+                          aria-label={`Open ${b.userName}, ${time(b.start)}`}
+                          className="min-h-11 font-semibold text-electric underline underline-offset-4"
+                        >
+                          Open
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <WalkIn resources={list} date={date} />
         <Rotate resources={list} />

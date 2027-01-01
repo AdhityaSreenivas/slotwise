@@ -22,7 +22,7 @@ function CountUp({ value, suffix = '' }: { value: number; suffix?: string }) {
     return () => run.stop();
   }, [value, reduce]);
   return (
-    <span className="font-mono text-4xl">
+    <span className="font-mono text-4xl font-medium md:text-7xl">
       {reduce ? value : shown}
       {suffix}
     </span>
@@ -47,11 +47,14 @@ function Stats() {
     <section aria-label="Stats">
       <p className="mb-2 text-sm text-muted">Seven days back to seven days ahead.</p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {tiles.map(([label, value, suffix]) => (
-          <Card key={label}>
+        {tiles.map(([label, value, suffix], i) => (
+          <div
+            key={label}
+            className={`rounded-card p-5 text-void ${['bg-volt', 'bg-pulse', 'bg-aqua', 'bg-sun'][i]}`}
+          >
             <CountUp value={value} suffix={suffix} />
-            <p className="text-sm text-muted">{label}</p>
-          </Card>
+            <p className="font-semibold">{label}</p>
+          </div>
         ))}
       </div>
     </section>
@@ -102,7 +105,7 @@ function BlockTime() {
   };
   return (
     <Card>
-      <h2 className="mb-3 text-xl">Block a time</h2>
+      <h2 className="mb-4 text-2xl">Block a time</h2>
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Select label="Resource" {...set('resourceId')}>
           {resources.data?.map((r) => (
@@ -132,7 +135,7 @@ function BlockTime() {
         </Button>
       </form>
       {preview && !create.data && (
-        <div className="mt-4 space-y-2 rounded-xl bg-haze p-3" role="status">
+        <div className="mt-4 space-y-2 rounded-card bg-sun p-5" role="status">
           <p className="font-semibold">
             {day.isPending
               ? 'Looking for bookings'
@@ -225,7 +228,7 @@ function Users() {
   });
   return (
     <Card>
-      <h2 className="mb-3 text-xl">People</h2>
+      <h2 className="mb-4 text-2xl">People</h2>
       <Field label="Search by name or email" value={q} onChange={(e) => setQ(e.target.value)} />
       {users.isPending && <Skeleton className="mt-3" />}
       {users.data?.users.length === 0 && <Empty text="Nobody matches that search." />}
@@ -245,7 +248,7 @@ function Audit() {
   });
   return (
     <Card>
-      <h2 className="mb-3 text-xl">Audit log</h2>
+      <h2 className="mb-4 text-2xl">Audit log</h2>
       {audit.isPending && <Skeleton />}
       {audit.data?.entries.length === 0 && <p className="text-muted">No staff actions yet.</p>}
       <ul>
