@@ -105,6 +105,25 @@ await inTransaction((session) =>
   }),
 );
 
+// Last week, so that the admin numbers have something to count.
+for (let i = 0; i < 12; i += 1) {
+  const resource = [badminton1, tennis, printer, scope][i % 4]!;
+  const start = at(-1 - (i % 6), 10 + (i % 5));
+  const user = extras[i % extras.length]!;
+  await Booking.create({
+    resourceId: resource._id,
+    userId: user._id,
+    source: 'app',
+    status: 'checked_in',
+    start,
+    end: addMinutes(start, 60),
+    checkInOpensAt: addMinutes(start, -10),
+    checkInClosesAt: addMinutes(start, 15),
+    reminderSentAt: addMinutes(start, -30),
+    createdAt: addDays(start, -1),
+  });
+}
+
 // Yesterday's no-show, and a late cancellation before that: student2 has 2 strikes.
 const pastBooking = (day: number, fields: object) => {
   const start = at(day, 18);
