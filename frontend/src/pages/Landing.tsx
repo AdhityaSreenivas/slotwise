@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { useFreeSlots, useResources } from '../api/hooks';
 import Hero3D from '../components/Hero3D';
 import Magnetic from '../components/Magnetic';
+import Quotes from '../components/Quotes';
 import { Button, buttonClass, Rolling, Skeleton } from '../components/ui';
 import { iconFor, kinds } from '../lib/kinds';
 import { photoFor, photos } from '../lib/photos';
@@ -758,6 +759,11 @@ export default function Landing() {
               ))}
             </ul>
           </div>
+        </Block>
+
+        <Block tone="paper">
+          <h2 className="mb-5 text-4xl md:text-7xl">What people at other colleges say</h2>
+          <Quotes />
         </Block>
 
         <Block tone="electric" className="final text-center">
