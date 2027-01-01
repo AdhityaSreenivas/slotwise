@@ -36,10 +36,13 @@ export function NoticeList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <ul className="space-y-2">
       {notices.data.notifications.map((n) => (
-        <li key={n.id} className="rounded-xl border border-line p-3">
-          <p className="font-semibold">{n.title}</p>
+        <li
+          key={n.id}
+          className={`rounded-card p-5 ${n.type === 'waitlist_offer' ? 'bg-sun' : 'bg-haze'}`}
+        >
+          <p className="display mb-1 text-xl">{n.title}</p>
           <p className="text-sm">{n.body}</p>
-          <p className="font-mono text-xs text-muted">
+          <p className="font-mono text-xs">
             {dayLabel(n.createdAt)}, {time(n.createdAt)}
           </p>
           {n.link?.startsWith('/') && (
@@ -66,11 +69,13 @@ export function BellButton() {
         type="button"
         aria-label={`Notifications, ${count} unread`}
         onClick={() => setOpen(true)}
-        className="relative grid size-11 place-items-center rounded-full hover:bg-haze"
+        className="relative grid size-11 place-items-center rounded-full hover:bg-white/15"
       >
-        <Bell size={24} aria-hidden />
+        <span key={count} className={count > 0 ? 'jiggle' : ''}>
+          <Bell size={24} weight="fill" aria-hidden />
+        </span>
         {count > 0 && (
-          <span className="absolute top-0 right-0 h-5 min-w-5 overflow-hidden rounded-full bg-electric px-1 text-center font-mono text-xs leading-5 text-white">
+          <span className="absolute top-0 right-0 h-5 min-w-5 overflow-hidden rounded-full bg-volt px-1 text-center font-mono text-xs leading-5 text-void">
             <motion.span
               key={count}
               className="block"
@@ -105,18 +110,17 @@ function Offer({ entry, onDone }: { entry: Entry; onDone: () => void }) {
       idempotencyKey: key.current,
     }),
   );
-  const length = 2 * Math.PI * 18;
   return (
     <motion.div
       initial={{ y: '-100%', opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={spring}
-      className="flex flex-wrap items-center gap-3 bg-sun px-4 py-3 text-void"
+      className="relative flex flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden bg-sun px-5 pt-4 pb-6 text-void md:rounded-card md:px-7"
     >
       {accept.data ? (
         <>
-          <p className="flex-1 font-semibold">It is yours. {entry.resourceName} is booked.</p>
+          <p className="display flex-1 text-2xl">It is yours.</p>
           <Link to="/me" onClick={onDone} className="min-h-11 py-2 font-semibold underline">
             View booking
           </Link>
@@ -124,35 +128,34 @@ function Offer({ entry, onDone }: { entry: Entry; onDone: () => void }) {
       ) : expired ? (
         <>
           <p className="flex-1 font-semibold">Offer passed to the next person.</p>
-          <Button look="quiet" onClick={onDone}>
+          <Button look="dark" onClick={onDone}>
             Dismiss
           </Button>
         </>
       ) : (
         <>
-          <svg viewBox="0 0 40 40" className="size-10 -rotate-90" aria-hidden>
-            <circle
-              cx="20"
-              cy="20"
-              r="18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="4"
-              strokeDasharray={length}
-              strokeDashoffset={length * (1 - Math.min(1, left / OFFER_MS))}
-              style={{ transition: 'stroke-dashoffset 1s linear' }}
-            />
-          </svg>
-          <p className="min-w-40 flex-1">
-            <span className="font-semibold">
-              {entry.resourceName} is open, {dayLabel(entry.start)} {time(entry.start)}.
-            </span>{' '}
-            <span className="font-mono">{countdown(left)}</span> left.
+          <p className="min-w-52 flex-1">
+            <span className="display block text-2xl">{entry.resourceName} is yours to take</span>
+            {dayLabel(entry.start)}, <span className="font-mono">{time(entry.start)}</span>.{' '}
+            <span className="font-mono font-medium">{countdown(left)}</span> left.
           </p>
-          <Button pending={accept.isPending} onClick={() => accept.mutate(undefined)}>
+          <Button
+            look="dark"
+            className="beat"
+            pending={accept.isPending}
+            onClick={() => accept.mutate(undefined)}
+          >
             Take this slot
           </Button>
           <Problem error={accept.error} />
+          <span
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-2 origin-left bg-void"
+            style={{
+              transform: `scaleX(${Math.min(1, left / OFFER_MS)})`,
+              transition: 'transform 1s linear',
+            }}
+          />
         </>
       )}
     </motion.div>
