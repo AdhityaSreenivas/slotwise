@@ -19,17 +19,18 @@ npm run dev               # http://localhost:4000/api/v1/health
 
 ## Environment variables
 
-| Name                     | Needed          | Meaning                                                                     |
-| ------------------------ | --------------- | --------------------------------------------------------------------------- |
-| `MONGODB_URI`            | yes             | Connection string, with the database name in it                             |
-| `JWT_SECRET`             | yes             | At least 32 random characters                                               |
-| `CRON_SECRET`            | yes             | At least 16 random characters, for `POST /internal/sweep`                   |
-| `FRONTEND_ORIGINS`       | for the website | Allowed origins, comma separated. `http://localhost:5173` is always allowed |
-| `ALLOWED_EMAIL_DOMAINS`  | no              | Who may register, comma separated. Default `campus.test`                    |
-| `SMTP_URL`, `EMAIL_FROM` | no              | Turns on email for reminders, waitlist offers and admin cancellations       |
-| `PORT`                   | no              | Default 4000. Render sets it                                                |
-| `TRUST_PROXY_HOPS`       | no              | Proxies in front of the app, for rate limits per IP. Default 1              |
-| `LOG_LEVEL`              | no              | Default `info`                                                              |
+| Name                     | Needed          | Meaning                                                                                    |
+| ------------------------ | --------------- | ------------------------------------------------------------------------------------------ |
+| `MONGODB_URI`            | yes             | Connection string, with the database name in it                                            |
+| `JWT_SECRET`             | yes             | At least 32 random characters                                                              |
+| `CRON_SECRET`            | yes             | At least 16 random characters, for `POST /internal/sweep`                                  |
+| `FRONTEND_ORIGINS`       | for the website | Allowed origins, comma separated. `http://localhost:5173` is always allowed                |
+| `ALLOWED_EMAIL_DOMAINS`  | no              | Who may register, comma separated. Default `campus.test`                                   |
+| `SMTP_URL`, `EMAIL_FROM` | no              | Turns on email for reminders, waitlist offers and admin cancellations                      |
+| `VERIFY_EMAIL`           | no              | `true`: a new account must enter a code from its mailbox before it books. Needs `SMTP_URL` |
+| `PORT`                   | no              | Default 4000. Render sets it                                                               |
+| `TRUST_PROXY_HOPS`       | no              | Proxies in front of the app, for rate limits per IP. Default 1                             |
+| `LOG_LEVEL`              | no              | Default `info`                                                                             |
 
 ## Scripts
 
@@ -53,7 +54,7 @@ The first `npm test` downloads a MongoDB binary. To use one you have, set
    `mongodb://` and lists three hosts. Put the database name in it: `...:27017/slotwise?ssl=true&...`.
    The short `mongodb+srv://` string also works, but the driver under Mongoose 8 has an open security
    advisory about the lookup it does ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)).
-2. **Render.** Merge `backend` into `main`. Choose New > Blueprint and pick this repository; it reads
+2. **Render.** Choose New > Blueprint and pick this repository; it reads
    `render.yaml`. Enter `MONGODB_URI`, and `FRONTEND_ORIGINS` as the exact address of the website,
    without a path. Render makes `JWT_SECRET` and `CRON_SECRET` itself.
    By hand instead: New > Web Service, root directory `backend`, build `npm ci && npm run build`,
@@ -65,8 +66,7 @@ The first `npm test` downloads a MongoDB binary. To use one you have, set
    `POST https://YOUR-API.onrender.com/api/v1/internal/sweep` every 5 minutes with the header
    `X-Cron-Secret`. The value is in Render under Environment. This also keeps the server awake.
 6. **Race demo.** `npm run race -- https://YOUR-API.onrender.com` must show one `201 CREATED` and 49
-   `409 SLOT_TAKEN`. It uses 5 seeded accounts, ten requests each, because login is limited to 10
-   tries per 15 minutes from one address.
+   `409 SLOT_TAKEN`. It uses 5 seeded accounts, ten requests each.
 
 ## Demo logins
 
@@ -86,7 +86,7 @@ A staff member can get a new check-in code with `POST /admin/resources/:id/rotat
 
 - Claude Code: backend build
 - Google Antigravity: testing
-- OpenCode: final review
+- OpenCode: review
 
 ## Open-source libraries
 

@@ -29,7 +29,7 @@ Pixel 7 and Desktop Chrome in mock mode; run `npx playwright install chromium` o
 1. Push the branch to GitHub.
 2. Vercel, Add New, Project, import the repository.
 3. Set **Root Directory** to `frontend`. The framework is Vite.
-4. In Settings, Git, set the production branch to `frontend` (until it is merged into `main`).
+4. In Settings, Git, set the production branch to `main`.
 5. Add `VITE_API_URL` = `https://<backend host>/api/v1` and `VITE_USE_MOCKS` = `false`.
    For a demo without a backend set `VITE_USE_MOCKS` = `true` instead.
 6. Deploy. `vercel.json` sends every path to `index.html`, so deep links work.
@@ -51,8 +51,8 @@ localStorage; clear site data to reset it.
 
 ## AI tools used
 - Claude Code: frontend build.
-- Google Antigravity: testing and demo video (planned).
-- OpenCode: final review (planned).
+- Google Antigravity: testing.
+- OpenCode: review.
 
 ## Credits
 GSAP (ScrollTrigger, SplitText), three.js, React Three Fiber, lottie-react, Framer Motion (`motion`), Lenis, TanStack Query, Zod, MSW,

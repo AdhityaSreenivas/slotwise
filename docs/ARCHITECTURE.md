@@ -61,10 +61,11 @@ change, and an admin can only set opening hours that fall on the grid. Otherwise
 
 **Limits per person** have the same race: someone who books five slots at once could pass "at most 2
 bookings" five times. Each booking therefore first writes to the user's own document
-(`bookingSeq`). Parallel bookings by one person then conflict, and MongoDB runs them one by one.
+(`bookingSeq`). Parallel bookings by one person then conflict, and MongoDB runs them one by one. The rule
+against two places at one hour relies on the same lock.
 
 **Double taps.** The response is stored under the `Idempotency-Key` in the booking's transaction. A
-repeat gets that response with status 200. Failures are not stored, so a retry is a real retry.
+repeat gets that response with status 200, and the same key for a different request is refused. Failures are not stored, so a retry is a real retry.
 
 ## Waitlist
 
@@ -92,8 +93,14 @@ still in the app.
 
 ## Abuse and security
 
-- Registration needs a campus domain. Login answers the same for a wrong password and an unknown email.
-- Limits: 10 login or register tries per 15 minutes per IP, 60 writes per minute per user.
+- Registration needs a campus domain, and refuses `name+1@` addresses, which share one mailbox. With
+  `VERIFY_EMAIL=true` a new account must also enter a 6-digit code from its mailbox before it can book. The
+  code is stored as a hash, lasts 15 minutes and allows five tries.
+- Login answers the same for a wrong password and an unknown email.
+- Limits in 15 minutes: 10 failed logins per account, 50 failed logins and 20 new accounts per IP. And 60
+  writes per minute per user. Successful logins do not count, because a hostel shares one address. The limit
+  per account does not depend on the IP, which a hosting proxy can hide. Its price: someone can delay another
+  person's login by failing on purpose.
 - Unknown fields are refused, so nobody can send `role: "admin"` or a query object.
 - The user is read from the database on every request, so a new role or a suspension works at once.
 - The CORS list decides which websites can call the API. An unknown origin gets 403.
