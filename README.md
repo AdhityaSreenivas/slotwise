@@ -121,10 +121,10 @@ We would rather name these than have you find them. The site lists them next to 
 [edge case](https://slotwise-chi-coral.vercel.app/edge-cases).
 
 - A photo of the printed code in a chat allows check-in from anywhere until staff change the code.
-- Confirming an email address is built but switched off here, because the sample addresses have no mailboxes.
-  Until a campus turns it on, one person can register several campus addresses.
+- New accounts confirm their address with an emailed code once a mail service is connected (`BREVO_API_KEY` and
+  `VERIFY_EMAIL`). If that service is down, new accounts are let in without a code. The demo logins need none.
 - Entries on paper are invisible until the caretaker types them in.
-- Reminders and offers reach people outside the app only when a mail server is connected.
+- Reminders and offers reach people outside the app only when a mail service is connected.
 - The app books one slot at a time, although the API accepts longer ranges.
 
 ## AI tools used
