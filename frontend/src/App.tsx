@@ -25,6 +25,17 @@ export default function App() {
           </Suspense>
         }
       />
+      {(['login', 'register'] as const).map((mode) => (
+        <Route
+          key={mode}
+          path={`/${mode}`}
+          element={
+            <Suspense fallback={<div className="min-h-svh bg-paper" />}>
+              <AuthPage key={mode} mode={mode} />
+            </Suspense>
+          }
+        />
+      ))}
       <Route element={<Layout header={<BellButton />} banner={<OfferBanner />} />}>
         <Route
           path="/alerts"
@@ -34,8 +45,6 @@ export default function App() {
             </Guard>
           }
         />
-        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/app" element={<Browse />} />
         <Route path="/r/:id" element={<ResourcePage />} />
         <Route
