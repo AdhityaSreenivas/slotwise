@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAvailability, useResource } from '../api/hooks';
 import type { Slot } from '../api/schemas';
 import BookingSheet from '../components/BookingSheet';
+import Info from '../components/Info';
 import SlotGrid from '../components/SlotGrid';
 import { Button, Empty, Problem, Skeleton, useMedia } from '../components/ui';
 import { iconFor, kinds } from '../lib/kinds';
@@ -70,6 +71,13 @@ export default function ResourcePage() {
       ) : (
         <Skeleton className="mb-6 h-40 md:h-56" />
       )}
+      <p className="flex items-center font-semibold">
+        Pick a day and a time
+        <Info label="the timetable" more="who-booked">
+          Green is free. Striped is booked: tap it to join the waitlist. Grey with a lock is closed
+          by the office. We never show who booked. All times are campus time.
+        </Info>
+      </p>
       <div
         role="group"
         aria-label="Day"

@@ -2,6 +2,7 @@ import { Check } from '@phosphor-icons/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Info from '../components/Info';
 import Tiles from '../components/Tiles';
 import { Button, Field, Problem } from '../components/ui';
 import { useAuth } from '../lib/auth';
@@ -131,6 +132,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
                 ))}
               </div>
             </div>
+          )}
+          {register && (
+            <p className="mb-4 font-semibold">
+              Use your campus email.
+              <Info label="the campus email" more="many-accounts">
+                Booking limits count per account, so each account has to be one real person from
+                this campus. In this demo, campus addresses end in @campus.test.
+              </Info>
+            </p>
           )}
           <form onSubmit={submit} className="space-y-4">
             {fields.map((f, i) => (

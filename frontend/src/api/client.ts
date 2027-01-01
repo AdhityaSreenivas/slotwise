@@ -28,6 +28,7 @@ const rule: Record<string, string> = {
   maxMinutesPerDay: 'That is over your daily time limit for this.',
   outsideHours: 'That time is outside opening hours.',
   inPast: 'That time has already started.',
+  twoPlacesAtOnce: 'You already have a booking at this time. Cancel that one first.',
   notOnSlotBoundary: 'That time does not match a slot.',
 };
 const friendly: Record<string, string> = {
@@ -37,9 +38,11 @@ const friendly: Record<string, string> = {
   SLOT_BLOCKED: 'This time is blocked by the office.',
   SUSPENDED: 'Booking is paused on your account for now.',
   INVALID_CREDENTIALS: 'That email or password is not right.',
-  RATE_LIMITED: 'Too many tries. Wait a minute, then try again.',
+  RATE_LIMITED: 'Too many tries. Wait a few minutes, then try again.',
   EMAIL_DOMAIN_NOT_ALLOWED: 'Use your campus email address.',
   EMAIL_TAKEN: 'That email already has an account. Sign in instead.',
+  EMAIL_NOT_VERIFIED: 'Enter the code we sent to your campus email first.',
+  EMAIL_CODE_INVALID: 'That code is wrong or too old. Ask for a new one.',
   OFFER_EXPIRED: 'Offer passed to the next person.',
   NOT_OFFERED: 'There is no offer to accept right now.',
   SLOT_FREE: 'This slot is free now. Book it instead.',

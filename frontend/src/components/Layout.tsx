@@ -9,7 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { motion } from 'motion/react';
-import { Suspense, useSyncExternalStore, type ReactNode } from 'react';
+import { Suspense, useEffect, useSyncExternalStore, type ReactNode } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { network } from '../api/client';
 import type { User } from '../api/schemas';
@@ -17,6 +17,7 @@ import { useAuth } from '../lib/auth';
 import { dayLabel } from '../lib/time';
 import { duration, enter, spring } from '../styles/motion';
 import { Button, Skeleton, Toasts, useMedia } from './ui';
+import VerifyEmail from './VerifyEmail';
 
 const subscribe = (listener: () => void) => {
   network.listeners.add(listener);
@@ -93,7 +94,11 @@ function Item({ to, label, Icon, wide }: ReturnType<typeof items>[number] & { wi
 
 export default function Layout({ header, banner }: { header?: ReactNode; banner?: ReactNode }) {
   const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  // A page opened from the footer should start at its top.
+  useEffect(() => {
+    if (!hash) scrollTo(0, 0);
+  }, [pathname, hash]);
   const client = useQueryClient();
   const wide = useMedia('(min-width: 768px)');
   const offline = useSyncExternalStore(subscribe, () => network.down);
@@ -163,6 +168,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
             </Button>
           </motion.div>
         )}
+        {user && !user.emailVerified && <VerifyEmail email={user.email} />}
         {suspended && (
           <p role="status" className="bg-sun px-5 py-3 font-semibold text-void md:rounded-card">
             Booking is paused on your account until {dayLabel(user.suspendedUntil!)}.
@@ -173,12 +179,31 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
         id="main"
         key={pathname}
         {...enter}
-        className="mx-auto max-w-6xl px-5 pt-8 pb-32 md:px-8 md:pb-20"
+        className="mx-auto max-w-6xl min-h-[60svh] px-5 pt-8 pb-16 md:px-8"
       >
         <Suspense fallback={<Skeleton className="h-40" />}>
           <Outlet />
         </Suspense>
       </motion.main>
+      <footer className="border-t border-line pb-28 md:pb-6">
+        <nav
+          aria-label="More"
+          className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-5 pt-4 text-sm font-semibold md:px-8"
+        >
+          {[
+            ['/about', 'About Slotwise'],
+            ['/edge-cases', 'What could go wrong?'],
+          ].map(([to, label]) => (
+            <Link
+              key={to}
+              to={to!}
+              className="flex min-h-11 items-center underline underline-offset-4"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </footer>
       <Toasts />
     </div>
   );

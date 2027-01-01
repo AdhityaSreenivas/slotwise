@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import Info from '../components/Info';
 import { Button, Title } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { dayLabel } from '../lib/time';
@@ -19,6 +20,10 @@ export default function Profile() {
           <p className="font-mono text-7xl leading-none font-medium">{user.strikes}</p>
           <p className="mt-3 font-semibold">
             {user.strikes === 0 ? 'Strikes. Clean record.' : 'Strikes. Cancel early to avoid more.'}
+            <Info label="strikes" more="unfair-strike">
+              You get one for a missed booking or a late cancel. Each one expires after 30 days.
+              Three pause booking for a week. If one is unfair, the sports office can clear it.
+            </Info>
           </p>
           {user.suspendedUntil && <p>Booking paused until {dayLabel(user.suspendedUntil)}.</p>}
         </div>

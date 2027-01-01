@@ -6,6 +6,7 @@ import { api } from '../api/client';
 import { none, one, useMyBookings, useResources, useWaitlist, useWrite } from '../api/hooks';
 import type { Booking } from '../api/schemas';
 import CodeInput from '../components/CodeInput';
+import Info from '../components/Info';
 import Ticket from '../components/Ticket';
 import {
   Button,
@@ -99,7 +100,13 @@ function CheckIn({ booking, onClose }: { booking: Booking; onClose: () => void }
     <Sheet title="Check in" onClose={onClose}>
       <form onSubmit={submit} className="space-y-3">
         <Ring booking={booking} />
-        <p>Type the 6-character code printed at {booking.resourceName}.</p>
+        <p>
+          Type the 6-character code printed at {booking.resourceName}.
+          <Info label="the code" more="torn-sheet">
+            It shows that you are really there. If the sheet is missing, ask the staff desk: they
+            can check you in by hand.
+          </Info>
+        </p>
         <CodeInput value={code} onChange={setCode} />
         <Problem error={send.error} />
         <Button
@@ -119,7 +126,8 @@ function Cancel({ booking, onClose }: { booking: Booking; onClose: () => void })
   const resources = useResources();
   const now = useNow();
   const lead = resources.data?.find((r) => r.id === booking.resourceId)?.rules.lateCancelMinutes;
-  const late = lead !== undefined && Date.parse(booking.start) - now < lead * 60_000;
+  const justBooked = now - Date.parse(booking.createdAt) < 5 * 60_000;
+  const late = !justBooked && lead !== undefined && Date.parse(booking.start) - now < lead * 60_000;
   const send = useWrite(() =>
     api(
       `/bookings/${booking.id}/cancel`,
@@ -136,6 +144,10 @@ function Cancel({ booking, onClose }: { booking: Booking; onClose: () => void })
         {late && (
           <p className="rounded-card bg-sun p-5 font-semibold text-void">
             This counts as a strike. It is less than {lead} minutes before the start.
+            <Info label="strikes" more="no-show">
+              This late, hardly anyone else can still use the slot. Three strikes in 30 days pause
+              booking for a week.
+            </Info>
           </p>
         )}
         <Problem error={send.error} />
@@ -162,7 +174,13 @@ function Waiting() {
   if (!open.length) return null;
   return (
     <section className="mt-12">
-      <h2 className="mb-4 text-4xl">Waitlist</h2>
+      <h2 className="mb-4 flex items-center gap-1 text-4xl">
+        Waitlist
+        <Info label="the waitlist" more="silent-offer">
+          First come, first served. When a slot frees, the person at position 1 has 10 minutes to
+          take it, then it goes to the next one.
+        </Info>
+      </h2>
       <Problem error={leave.error} />
       <ul className="space-y-3">
         {open.map((e) => (

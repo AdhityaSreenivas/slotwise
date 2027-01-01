@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { api } from '../api/client';
 import { none, one, useResources, useWrite } from '../api/hooks';
 import * as s from '../api/schemas';
+import Info from '../components/Info';
 import Select from '../components/Select';
 import { Button, Card, Empty, Field, Problem, Skeleton, Title } from '../components/ui';
 import { campusInstant, dateKey, dayLabel, time } from '../lib/time';
@@ -45,7 +46,14 @@ function Stats() {
   ] as const;
   return (
     <section aria-label="Stats">
-      <p className="mb-2 text-sm text-muted">Seven days back to seven days ahead.</p>
+      <p className="mb-2 text-sm text-muted">
+        Seven days back to seven days ahead.
+        <Info label="these numbers">
+          The no-show rate compares missed bookings with those that checked in. Utilisation is
+          booked time out of all opening hours. A waitlist fill is a slot that would have stayed
+          empty.
+        </Info>
+      </p>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {tiles.map(([label, value, suffix], i) => (
           <div
@@ -105,7 +113,13 @@ function BlockTime() {
   };
   return (
     <Card>
-      <h2 className="mb-4 text-2xl">Block a time</h2>
+      <h2 className="mb-4 flex items-center gap-1 text-2xl">
+        Block a time
+        <Info label="blocking" more="rain">
+          For repairs, rain or events. You see who is affected first. They are told the reason and
+          get no strike.
+        </Info>
+      </h2>
       <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Select label="Resource" {...set('resourceId')}>
           {resources.data?.map((r) => (
@@ -181,6 +195,134 @@ function BlockTime() {
   );
 }
 
+function OpenBlocks() {
+  const resources = useResources();
+  const blocks = useQuery({
+    queryKey: ['blocks'],
+    queryFn: () => api('/admin/blocks', z.object({ blocks: z.array(s.block) })),
+  });
+  const remove = useWrite((id: string) => api(`/admin/blocks/${id}`, none, { method: 'DELETE' }));
+  return (
+    <Card>
+      <h2 className="mb-4 text-2xl">Blocked now and later</h2>
+      {blocks.isPending && <Skeleton />}
+      <Problem error={blocks.error ?? remove.error} />
+      {blocks.data?.blocks.length === 0 && <p className="text-muted">Nothing is blocked.</p>}
+      <ul>
+        {blocks.data?.blocks.map((b) => {
+          const name = resources.data?.find((r) => r.id === b.resourceId)?.name ?? 'Unknown place';
+          return (
+            <li
+              key={b.id}
+              className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-3"
+            >
+              <p>
+                <span className="font-semibold">{name}</span>, {b.reason}
+                <span className="block font-mono text-sm">
+                  {dayLabel(b.start)} {time(b.start)} to {dayLabel(b.end)} {time(b.end)}
+                </span>
+              </p>
+              <Button
+                look="quiet"
+                aria-label={`Lift the block on ${name}, ${dayLabel(b.start)}`}
+                disabled={remove.isPending}
+                onClick={() => remove.mutate(b.id)}
+              >
+                Lift block
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
+const ruleLabels = {
+  maxAdvanceDays: ['Days ahead', 0, 90],
+  maxActivePerUser: ['Bookings per person', 1, 50],
+  maxMinutesPerDay: ['Minutes per day', 1, 1440],
+  lateCancelMinutes: ['Late cancel, minutes', 0, 1440],
+} as const;
+type Rules = s.Resource['rules'];
+
+function RulesForm({ resource }: { resource: s.Resource }) {
+  const [rules, setRules] = useState<Rules>(resource.rules);
+  const patch = useWrite((body: { rules?: Rules; isActive?: boolean }) =>
+    api(`/admin/resources/${resource.id}`, z.object({ resource: s.resource }), {
+      method: 'PATCH',
+      body,
+    }),
+  );
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    patch.mutate({ rules });
+  };
+  return (
+    <form onSubmit={submit} className="mt-3 space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {(Object.keys(ruleLabels) as (keyof Rules)[]).map((key) => (
+          <Field
+            key={key}
+            label={ruleLabels[key][0]}
+            type="number"
+            required
+            min={ruleLabels[key][1]}
+            max={ruleLabels[key][2]}
+            value={Number.isNaN(rules[key]) ? '' : rules[key]}
+            onChange={(e) => setRules({ ...rules, [key]: e.target.valueAsNumber })}
+          />
+        ))}
+      </div>
+      <Problem error={patch.error} />
+      {patch.isSuccess && <p role="status">Saved.</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" look="quiet" disabled={patch.isPending}>
+          Save rules
+        </Button>
+        <Button
+          look="ghost"
+          disabled={patch.isPending}
+          onClick={() => patch.mutate({ isActive: !resource.isActive })}
+        >
+          {resource.isActive ? 'Close this place' : 'Open this place'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function VenueRules() {
+  const resources = useResources();
+  const [chosen, setChosen] = useState('');
+  const resource = resources.data?.find((r) => r.id === chosen) ?? resources.data?.[0];
+  return (
+    <Card>
+      <h2 className="mb-4 flex items-center gap-1 text-2xl">
+        Rules per place
+        <Info label="rules per place" more="two-courts">
+          A 3D printer needs other limits than a court. New rules apply to new bookings. Closing a
+          place stops new bookings but keeps the existing ones: use a block to cancel those.
+        </Info>
+      </h2>
+      {resource ? (
+        <>
+          <Select label="Place" value={resource.id} onChange={(e) => setChosen(e.target.value)}>
+            {resources.data?.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </Select>
+          <RulesForm key={resource.id} resource={resource} />
+        </>
+      ) : (
+        <Skeleton />
+      )}
+    </Card>
+  );
+}
+
 function UserRow({ user }: { user: s.User }) {
   const [reason, setReason] = useState('');
   const clear = useWrite(() =>
@@ -248,7 +390,13 @@ function Audit() {
   });
   return (
     <Card>
-      <h2 className="mb-4 text-2xl">Audit log</h2>
+      <h2 className="mb-4 flex items-center gap-1 text-2xl">
+        Audit log
+        <Info label="the audit log" more="favourites">
+          Every staff and admin action is saved here together with the action itself. Nobody can
+          edit or delete an entry in Slotwise.
+        </Info>
+      </h2>
       {audit.isPending && <Skeleton />}
       {audit.data?.entries.length === 0 && <p className="text-muted">No staff actions yet.</p>}
       <ul>
@@ -272,6 +420,8 @@ export default function Admin() {
       <Title>Admin</Title>
       <Stats />
       <BlockTime />
+      <OpenBlocks />
+      <VenueRules />
       <Users />
       <Audit />
     </div>

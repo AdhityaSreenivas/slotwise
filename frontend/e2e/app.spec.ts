@@ -81,6 +81,49 @@ test('admin sees affected bookings before blocking', async ({ page }) => {
   await expect(page.getByText('Blocked. 1 cancelled')).toBeVisible();
 });
 
+test('admin lifts a block after coming back, and changes a rule', async ({ page }) => {
+  await signIn(page, 'Admin');
+  await page.goto('/admin');
+  await page.getByLabel('Reason', { exact: true }).fill('Floor repair');
+  await page.getByRole('button', { name: 'Check what it affects' }).click();
+  await page.getByRole('button', { name: 'Confirm block' }).click();
+  await expect(page.getByText('Blocked. 1 cancelled')).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: /^Lift the block on Badminton Court 1/ }).click();
+  await expect(page.getByText('Nothing is blocked.')).toBeVisible();
+  await page.getByLabel('Bookings per person').fill('3');
+  await page.getByRole('button', { name: 'Save rules' }).click();
+  await expect(page.getByText('Saved.')).toBeVisible();
+});
+
+test('the i buttons explain a step by tap and by keyboard, also inside a sheet', async ({
+  page,
+}) => {
+  await signIn(page, 'Student');
+  await page.goto('/r/r1');
+  const button = page.getByRole('button', { name: 'About the timetable' });
+  const text = page.getByText('Green is free.');
+  await expect(text).toBeHidden();
+  await button.click();
+  await expect(text).toBeInViewport({ ratio: 1 });
+  await button.click();
+  await expect(text).toBeHidden();
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(text).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(text).toBeHidden();
+
+  await openTomorrow(page, '6:00 PM');
+  await page.getByRole('button', { name: 'About the house rules' }).click();
+  await expect(page.getByText('They keep a few early birds')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('link', { name: 'How we handle this' }).click();
+  await expect(page).toHaveURL(/edge-cases#two-courts$/);
+  await expect(
+    page.getByRole('heading', { name: 'One person books both courts for the same hour' }),
+  ).toBeInViewport();
+});
+
 test('no sideways scroll and no serious axe issues on any route', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page, 'Admin');
@@ -88,6 +131,8 @@ test('no sideways scroll and no serious axe issues on any route', async ({ page 
     '/',
     '/login',
     '/register',
+    '/about',
+    '/edge-cases',
     '/app',
     '/r/r1',
     '/me',
