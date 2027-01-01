@@ -33,20 +33,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     refetchInterval: 60_000,
   });
+  // Drops everything the last person could see. 'me' itself stays in the cache: removing it
+  // would cut this component off from later updates.
+  const switchTo = (user: s.User | null) => {
+    client.setQueryData(['me'], user);
+    void client.resetQueries({ predicate: (q) => q.queryKey[0] !== 'me' });
+  };
   const value: Auth = {
     user: me.data ?? null,
     loading: me.isPending,
     signIn: async (path, body) => {
       const result = await api(`/auth/${path}`, session, { method: 'POST', body });
       setToken(result.token);
-      client.clear();
-      client.setQueryData(['me'], result.user);
+      switchTo(result.user);
       return result.user;
     },
     signOut: () => {
       setToken(null);
-      client.clear();
-      client.setQueryData(['me'], null);
+      switchTo(null);
     },
   };
   return <Context.Provider value={value}>{children}</Context.Provider>;

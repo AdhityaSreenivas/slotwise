@@ -252,7 +252,7 @@ export default function Me() {
                       <button
                         type="button"
                         onClick={cancel}
-                        className="min-h-12 rounded-full px-4 font-semibold text-danger transition-[opacity,scale] duration-200 hover:bg-haze focus-visible:opacity-100 active:scale-[0.96] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+                        className="min-h-12 rounded-full px-4 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-4 [@media(hover:hover)]:bottom-4 font-semibold text-danger transition-[opacity,scale] duration-200 hover:bg-haze focus-visible:opacity-100 active:scale-[0.96] [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
                       >
                         Cancel booking
                       </button>

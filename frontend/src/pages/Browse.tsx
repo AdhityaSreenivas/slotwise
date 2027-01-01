@@ -25,7 +25,7 @@ export default function Browse() {
 
   return (
     <>
-      <Title>What do you want to play with?</Title>
+      <Title>Pick your spot.</Title>
       <div className="mb-6">
         <Pills label="Type" id="chip" value={kind} options={filters} onChange={setKind} />
       </div>
