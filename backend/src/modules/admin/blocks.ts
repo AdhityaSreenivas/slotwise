@@ -96,6 +96,14 @@ export async function createBlock(
   }
 }
 
+/** Blocks that are not over yet, the next one first. */
+export async function listBlocks(now: Date) {
+  const blocks = await Block.find({ end: { $gt: now } })
+    .sort({ start: 1 })
+    .limit(100);
+  return blocks.map(serializeBlock);
+}
+
 export async function removeBlock(actor: UserDoc, id: Types.ObjectId, now: Date): Promise<void> {
   const resourceId = await inTransaction(async (session) => {
     const block = await Block.findOneAndDelete({ _id: id }, { session });

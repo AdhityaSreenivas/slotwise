@@ -141,9 +141,10 @@ await inTransaction((session) =>
   }),
 );
 
-// One open offer. A real one lasts 10 minutes; this one lasts 12 hours so a demo can show it.
+// One open offer. A real one lasts 10 minutes; this one stays open until the slot starts, in three
+// days, so that a judge who signs in later still sees it.
 await inTransaction(async (session) => {
-  const [start, end] = [at(1, 20), at(1, 21)];
+  const [start, end] = [at(3, 20), at(3, 21)];
   const [entry] = await WaitlistEntry.create(
     [
       {
@@ -152,7 +153,7 @@ await inTransaction(async (session) => {
         start,
         end,
         status: 'offered',
-        offerExpiresAt: addMinutes(now, 12 * 60) < end ? addMinutes(now, 12 * 60) : end,
+        offerExpiresAt: start,
         createdAt: addMinutes(now, -60),
       },
     ],

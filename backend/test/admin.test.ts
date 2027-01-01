@@ -73,6 +73,8 @@ describe('blocks', () => {
     const refused = await api.post('/bookings', hit, range(court, 1, '18:00', '19:00'));
     expect([refused.status, codeOf(refused)]).toEqual([409, 'SLOT_BLOCKED']);
 
+    const listed = await api.get('/admin/blocks', admin);
+    expect(listed.body).toEqual({ blocks: [block] });
     expect((await api.delete(`/admin/blocks/${block.id}`, admin)).status).toBe(204);
     await book(hit, court, 1, '18:00');
     const actions = (await AuditEntry.find()).map((entry) => entry.action);
