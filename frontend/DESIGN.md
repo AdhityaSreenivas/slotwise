@@ -47,3 +47,13 @@ The depth we need is a tilted isometric grid. SVG and CSS transforms do that wit
 download, stay sharp on any phone, follow the colour tokens and can be turned off for reduced
 motion. A 3D engine or animation runtime would add hundreds of kilobytes and load time for
 students on mobile data.
+
+# Redesign: Neon Campus
+
+## Why the first version looked ordinary
+1. Every screen was white cards with one thin outline on near-white, so nothing led the eye.
+2. Titles were 28 px everywhere. No scale contrast, no display moment inside the app.
+3. Free slots were one flat wall of teal: a full day read as a colour swatch, not a timetable.
+4. Sign in was a centred form card, the same as any starter template.
+5. Courts, labs and rooms looked identical. Only the words differed.
+6. The landing page told its story once in the hero and then became a stack of boxes.
