@@ -35,13 +35,13 @@ export default function Browse() {
             type="button"
             aria-pressed={kind === value}
             onClick={() => setKind(value)}
-            className={`relative min-h-11 rounded-full border border-haze px-4 font-semibold ${kind === value ? 'text-white' : 'bg-card'}`}
+            className={`relative min-h-11 rounded-full border border-line px-4 font-semibold ${kind === value ? 'text-white' : 'bg-card'}`}
           >
             {kind === value && (
               <motion.span
                 layoutId="chip"
                 transition={spring}
-                className="absolute inset-0 rounded-full bg-violet"
+                className="absolute inset-0 rounded-full bg-electric"
               />
             )}
             <span className="relative">{label}</span>
@@ -80,13 +80,13 @@ export default function Browse() {
             >
               <Link
                 to={`/r/${r.id}`}
-                className="block min-h-32 rounded-2xl border border-haze bg-card p-4 hover:bg-mist"
+                className="block min-h-32 rounded-2xl border border-line bg-card p-4 hover:bg-haze"
               >
                 <h2 className="text-xl">{r.name}</h2>
                 <p className="text-sm text-muted">{r.location}</p>
                 {free ? (
                   <p className="mt-3 text-sm">
-                    <span className="font-mono text-base font-medium text-tide-ink">
+                    <span className="font-mono text-base font-medium text-electric">
                       {free.length} free today
                     </span>
                     <br />

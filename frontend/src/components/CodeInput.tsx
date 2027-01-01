@@ -43,7 +43,7 @@ export default function CodeInput({
           onKeyDown={(e) => {
             if (e.key === 'Backspace' && !value[i]?.trim()) boxes.current[i - 1]?.focus();
           }}
-          className="h-12 w-full min-w-0 rounded-lg border border-haze bg-card text-center font-mono text-xl"
+          className="h-12 w-full min-w-0 rounded-lg border border-line bg-card text-center font-mono text-xl"
         />
       ))}
     </div>

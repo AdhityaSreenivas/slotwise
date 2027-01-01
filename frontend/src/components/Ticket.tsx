@@ -45,7 +45,7 @@ export default function Ticket({
     <motion.article
       layoutId={fresh ? 'ticket' : undefined}
       transition={spring}
-      className="rounded-2xl border border-haze bg-card"
+      className="rounded-2xl border border-line bg-card"
     >
       <motion.div
         key={booking.status}
@@ -56,14 +56,14 @@ export default function Ticket({
       >
         {fresh && (
           <svg viewBox="0 0 48 48" className="mx-auto size-16" aria-hidden>
-            <circle cx="24" cy="24" r="22" className="fill-tide" />
+            <circle cx="24" cy="24" r="22" className="fill-volt" />
             <motion.path
               d="M14 25l7 7 13-15"
               fill="none"
               strokeWidth="5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="stroke-deep"
+              className="stroke-void"
               initial={{ pathLength: reduce ? 1 : 0 }}
               animate={{ pathLength: 1 }}
               transition={{ duration: 0.4, ease: outExpo }}
@@ -74,7 +74,7 @@ export default function Ticket({
         <p className="font-mono">
           {dayLabel(booking.start)}, {time(booking.start)} to {time(booking.end)}
         </p>
-        <p className="inline-block rounded-full bg-mist px-3 py-1 text-sm font-semibold">
+        <p className="inline-block rounded-full bg-haze px-3 py-1 text-sm font-semibold">
           {states[booking.status]}
         </p>
         <div className="text-sm text-muted">

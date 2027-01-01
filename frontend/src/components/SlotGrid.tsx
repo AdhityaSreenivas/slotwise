@@ -4,11 +4,11 @@ import type { Slot } from '../api/schemas';
 import { time } from '../lib/time';
 
 const looks: Record<Slot['status'], string> = {
-  free: 'bg-tide text-deep border-tide',
-  booked: 'hatch text-night border-haze',
-  mine: 'bg-sapphire/20 text-sapphire-ink border-sapphire border-2',
+  free: 'bg-volt text-void border-volt',
+  booked: 'hatch text-void border-line',
+  mine: 'bg-aqua/20 text-void border-aqua border-2',
   blocked: 'bg-off text-muted border-off',
-  past: 'bg-card text-ink border-haze opacity-40',
+  past: 'bg-card text-ink border-line opacity-40',
 };
 const words: Record<Slot['status'], string> = {
   free: 'Free',

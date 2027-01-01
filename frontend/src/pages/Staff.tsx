@@ -55,7 +55,7 @@ function Detail({ booking, onClose }: { booking: s.Booking; onClose: () => void 
           </>
         )}
         {booking.status === 'checked_in' && <p>Already checked in.</p>}
-        <form onSubmit={submit} className="space-y-2 border-t border-haze pt-3">
+        <form onSubmit={submit} className="space-y-2 border-t border-line pt-3">
           <Field
             label="Reason for cancelling"
             required
@@ -246,7 +246,7 @@ export default function Staff() {
                 ))}
               </div>
               {list.map((r, i) => (
-                <div key={r.id} className="flex items-center border-t border-haze">
+                <div key={r.id} className="flex items-center border-t border-line">
                   <span className="w-36 shrink-0 pr-2 text-sm">{r.name}</span>
                   <div className="relative h-12 flex-1">
                     {availability[i]?.data?.slots
@@ -267,7 +267,7 @@ export default function Staff() {
                           type="button"
                           onClick={() => setOpen(b)}
                           aria-label={`${b.userName}, ${r.name}, ${time(b.start)}`}
-                          className={`absolute inset-y-0.5 min-w-11 overflow-hidden rounded border border-violet px-1 text-left text-xs ${b.status === 'checked_in' ? 'bg-tide text-deep' : 'bg-mist'}`}
+                          className={`absolute inset-y-0.5 min-w-11 overflow-hidden rounded border border-electric px-1 text-left text-xs ${b.status === 'checked_in' ? 'bg-volt text-void' : 'bg-haze'}`}
                           style={place(b.start, b.end)}
                         >
                           {b.userName}

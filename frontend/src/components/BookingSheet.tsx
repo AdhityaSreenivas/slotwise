@@ -11,7 +11,7 @@ import Ticket from './Ticket';
 import { Button, Problem, Sheet } from './ui';
 
 const linkButton =
-  'flex min-h-11 items-center justify-center rounded-xl bg-tide px-4 font-semibold text-deep';
+  'flex min-h-11 items-center justify-center rounded-xl bg-volt px-4 font-semibold text-void';
 
 export default function BookingSheet({
   resource,

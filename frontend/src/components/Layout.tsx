@@ -55,10 +55,10 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
       <a href="#main" className="sr-only focus:not-sr-only">
         Skip to content
       </a>
-      <header className="flex items-center justify-between gap-3 border-b border-haze bg-card px-4 py-2">
+      <header className="flex items-center justify-between gap-3 border-b border-line bg-card px-4 py-2">
         <Link
           to="/"
-          className="flex min-h-11 items-center font-display text-xl font-extrabold text-violet"
+          className="flex min-h-11 items-center font-display text-xl font-extrabold text-electric"
         >
           Slotwise
         </Link>
@@ -68,7 +68,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
           ) : (
             <Link
               to="/login"
-              className="flex min-h-11 items-center px-3 font-semibold text-tide-ink"
+              className="flex min-h-11 items-center px-3 font-semibold text-electric"
             >
               Sign in
             </Link>
@@ -77,7 +77,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
       </header>
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-haze bg-card md:inset-y-0 md:right-auto md:w-48 md:border-t-0 md:border-r"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card md:inset-y-0 md:right-auto md:w-48 md:border-t-0 md:border-r"
       >
         <ul className="flex justify-around md:flex-col md:justify-start md:gap-1 md:p-3 md:pt-16">
           {items(user?.role).map(({ to, label, Icon }) => (
@@ -86,7 +86,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
                 to={to}
                 className={({ isActive }) =>
                   `relative flex min-h-14 flex-col items-center justify-center gap-1 text-center text-[11px] leading-tight md:min-h-11 md:flex-row md:justify-start md:gap-3 md:rounded-xl md:px-3 md:text-base ${
-                    isActive ? 'font-semibold text-violet' : 'text-muted'
+                    isActive ? 'font-semibold text-electric' : 'text-muted'
                   }`
                 }
               >
@@ -96,7 +96,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
                       <motion.span
                         layoutId="nav"
                         transition={spring}
-                        className="absolute inset-x-2 top-0 h-1 rounded-full bg-violet md:inset-y-2 md:right-auto md:left-0 md:h-auto md:w-1"
+                        className="absolute inset-x-2 top-0 h-1 rounded-full bg-electric md:inset-y-2 md:right-auto md:left-0 md:h-auto md:w-1"
                       />
                     )}
                     <Icon size={22} aria-hidden weight={isActive ? 'fill' : 'regular'} />
@@ -120,7 +120,7 @@ export default function Layout({ header, banner }: { header?: ReactNode; banner?
         </div>
       )}
       {suspended && (
-        <p role="status" className="bg-amber px-4 py-2 font-semibold text-night">
+        <p role="status" className="bg-sun px-4 py-2 font-semibold text-void">
           Booking is paused on your account until {dayLabel(user.suspendedUntil!)}.
         </p>
       )}

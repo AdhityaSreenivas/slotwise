@@ -28,7 +28,7 @@ export function NoticeList({ onNavigate }: { onNavigate?: () => void }) {
   if (!notices.data?.notifications.length)
     return (
       <Empty text="No alerts yet.">
-        <Link to="/app" onClick={onNavigate} className="font-semibold text-tide-ink underline">
+        <Link to="/app" onClick={onNavigate} className="font-semibold text-electric underline">
           See what is free
         </Link>
       </Empty>
@@ -36,7 +36,7 @@ export function NoticeList({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <ul className="space-y-2">
       {notices.data.notifications.map((n) => (
-        <li key={n.id} className="rounded-xl border border-haze p-3">
+        <li key={n.id} className="rounded-xl border border-line p-3">
           <p className="font-semibold">{n.title}</p>
           <p className="text-sm">{n.body}</p>
           <p className="font-mono text-xs text-muted">
@@ -46,7 +46,7 @@ export function NoticeList({ onNavigate }: { onNavigate?: () => void }) {
             <Link
               to={n.link}
               onClick={onNavigate}
-              className="inline-block min-h-11 py-2 text-sm font-semibold text-tide-ink underline"
+              className="inline-block min-h-11 py-2 text-sm font-semibold text-electric underline"
             >
               Open
             </Link>
@@ -66,11 +66,11 @@ export function BellButton() {
         type="button"
         aria-label={`Notifications, ${count} unread`}
         onClick={() => setOpen(true)}
-        className="relative grid size-11 place-items-center rounded-full hover:bg-mist"
+        className="relative grid size-11 place-items-center rounded-full hover:bg-haze"
       >
         <Bell size={24} aria-hidden />
         {count > 0 && (
-          <span className="absolute top-0 right-0 h-5 min-w-5 overflow-hidden rounded-full bg-violet px-1 text-center font-mono text-xs leading-5 text-white">
+          <span className="absolute top-0 right-0 h-5 min-w-5 overflow-hidden rounded-full bg-electric px-1 text-center font-mono text-xs leading-5 text-white">
             <motion.span
               key={count}
               className="block"
@@ -84,7 +84,7 @@ export function BellButton() {
         )}
       </button>
       {open && (
-        <Sheet title="Alerts" drawer onClose={() => setOpen(false)}>
+        <Sheet title="Alerts" onClose={() => setOpen(false)}>
           <NoticeList onNavigate={() => setOpen(false)} />
         </Sheet>
       )}
@@ -112,7 +112,7 @@ function Offer({ entry, onDone }: { entry: Entry; onDone: () => void }) {
       animate={{ y: 0, opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={spring}
-      className="flex flex-wrap items-center gap-3 bg-amber px-4 py-3 text-night"
+      className="flex flex-wrap items-center gap-3 bg-sun px-4 py-3 text-void"
     >
       {accept.data ? (
         <>
