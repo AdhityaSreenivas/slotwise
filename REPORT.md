@@ -76,7 +76,7 @@ paths, my bookings with code check-in and late-cancel warning, waitlist with off
 notifications, staff desk, admin (block, users, audit, stats), offline, suspended, empty, loading
 and not-found states, and a mock API for every endpoint in API.md.
 
-### Test results (2027-01-01, local, mock mode)
+### First version: test results (2027-01-01, local, mock mode)
 - Typecheck, lint and build pass. 8 unit tests pass.
 - 16 Playwright tests pass (8 flows on Pixel 7 and Desktop Chrome), including no sideways scroll
   at 360 px and no serious axe issues on each route tested.
@@ -102,3 +102,40 @@ and not-found states, and a mock API for every endpoint in API.md.
 - Changing resource rules (`PATCH /admin/resources/:id`) has no screen.
 - One slot per booking.
 - Lists show the first page only; the staff desk asks for 100 bookings a day.
+
+## Frontend redesign: Neon Campus (branch `frontend-redesign`)
+
+### What changed
+| Screen | Change |
+|---|---|
+| Landing | 3D tile campus, chat that shatters into a timetable, sideways steps, 50-request race, no-show hand-over, staff wipe, filling headline |
+| Sign in, register | Split screen with a live tile grid, floating labels, button that turns into a check |
+| Shell | Floating nav with a sliding pill, phone tab bar, bell that jiggles, offer card with a shrinking bar |
+| Browse | Colour-block cards, one colour per kind of resource |
+| Slot grid | Morning, afternoon and evening timetable, live "now" line, swipe between days |
+| Booking | Side panel or bottom sheet, aqua flood, flip-board time, calendar file, next free slots after a lost race |
+| My bookings, check in | Striped cards, swipe left to cancel, countdown ring, six code boxes |
+| Staff, admin, profile, 404 | Bookings table, confirm dialog, colour stat tiles, wobbling tile |
+
+Before: `frontend/screens/before/`. After: `frontend/screens/after/`. Both at 390 and 1440 px.
+
+### Bug found and fixed
+After signing in, the app still showed "Sign in" until a reload. The first version on `frontend` has this bug.
+A test now covers it.
+
+### Results (local, mock mode)
+- 18 Playwright tests (Pixel 7 and Desktop Chrome), 8 unit tests, lint, typecheck and build pass.
+- gzip: main bundle 154 kB, landing 66 kB, 3D scene 160 kB (landing only), Lottie 53 kB (after a booking).
+- Lighthouse mobile emulation: landing 86 with a GPU and 81 with software rendering (target 85),
+  sign in 98, `/app` 93. Accessibility 95, 100, 100.
+
+### Differences from the brief
+- The check in code is not shown after booking. API.md never sends it to students: it is printed at the
+  venue. The flip board shows the booked time, and the button copies the booking details.
+- Blocked slots show no reason, because the API sends none.
+- Cards say "free today", not "free now", because that is what the number counts.
+- On phones "Cancel booking" stays visible next to the swipe, so nobody has to discover a gesture.
+- No bloom pass: volt tiles glow with their own material, which saves a post-processing library.
+
+### Not verified
+Real phones (frame rate, gyroscope, swipe), Safari and Firefox, and this branch against the live backend.
