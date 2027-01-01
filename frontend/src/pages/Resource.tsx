@@ -1,11 +1,13 @@
+import { ArrowLeft } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAvailability, useResource } from '../api/hooks';
 import type { Slot } from '../api/schemas';
 import BookingSheet from '../components/BookingSheet';
 import SlotGrid from '../components/SlotGrid';
-import { Button, Empty, Problem, Skeleton, Title } from '../components/ui';
+import { Button, Empty, Problem, Skeleton, useMedia } from '../components/ui';
+import { iconFor, kinds } from '../lib/kinds';
 import { campusInstant, dateKey, dayLabel } from '../lib/time';
 import { duration, outExpo, spring } from '../styles/motion';
 
@@ -17,6 +19,8 @@ export default function ResourcePage() {
   const [[index, direction], setDay] = useState<[number, number]>([0, 0]);
   const [picked, setPicked] = useState<Slot | null>(null);
   const [lost, setLost] = useState<string | null>(null);
+  const touch = useMedia('(pointer: coarse)');
+  const dragged = useRef(false);
   const day = days[index]!;
   const availability = useAvailability(id, day);
 
@@ -32,20 +36,37 @@ export default function ResourcePage() {
       </Empty>
     );
 
+  const slots = availability.data?.slots ?? [];
+  const Icon = resource.data && iconFor(resource.data);
+
   return (
     <>
-      <Link to="/app" className="inline-block min-h-11 py-2 font-semibold text-electric">
-        Back to all
+      <Link
+        to="/app"
+        className="mb-3 inline-flex min-h-11 items-center gap-2 font-semibold text-electric"
+      >
+        <ArrowLeft weight="bold" aria-hidden /> Back to all
       </Link>
-      {resource.data ? (
-        <>
-          <Title>{resource.data.name}</Title>
-          <p className="-mt-3 mb-4 text-muted">{resource.data.location}</p>
-        </>
+      {resource.data && Icon ? (
+        <div
+          className={`relative mb-6 flex min-h-40 flex-col justify-end overflow-hidden rounded-[28px] p-6 md:min-h-56 md:p-9 ${kinds[resource.data.type].tone}`}
+        >
+          <Icon
+            aria-hidden
+            weight="duotone"
+            className="absolute -top-4 -right-6 size-44 opacity-30 md:size-72 md:opacity-100"
+          />
+          <h1 className="relative max-w-[70%] text-4xl md:text-7xl">{resource.data.name}</h1>
+          <p className="relative mt-2 font-semibold">{resource.data.location}</p>
+        </div>
       ) : (
-        <Skeleton className="mb-4 h-16" />
+        <Skeleton className="mb-6 h-40 md:h-56" />
       )}
-      <div role="group" aria-label="Day" className="mb-4 flex gap-1 overflow-x-auto p-1">
+      <div
+        role="group"
+        aria-label="Day"
+        className="sticky top-0 z-20 -mx-5 mb-8 flex snap-x gap-2 overflow-x-auto bg-paper px-5 py-3 md:static md:mx-0 md:px-1"
+      >
         {days.map((value, i) => {
           const [weekday, date] = dayLabel(campusInstant(value, '12:00')).split(', ');
           return (
@@ -54,16 +75,18 @@ export default function ResourcePage() {
               type="button"
               aria-pressed={i === index}
               onClick={() => go(i)}
-              className={`relative min-h-14 min-w-16 flex-1 rounded-xl text-sm ${i === index ? 'text-white' : 'bg-card'}`}
+              className={`relative min-h-14 min-w-20 flex-1 snap-center rounded-full ${i === index ? 'text-white' : 'bg-haze'}`}
             >
               {i === index && (
                 <motion.span
                   layoutId="day"
                   transition={spring}
-                  className="absolute inset-0 rounded-xl bg-electric"
+                  className="absolute inset-0 rounded-full bg-electric"
                 />
               )}
-              <span className="relative block font-semibold">{i === 0 ? 'Today' : weekday}</span>
+              <span className="relative block leading-tight font-semibold">
+                {i === 0 ? 'Today' : weekday}
+              </span>
               <span className="relative block font-mono text-xs">{date}</span>
             </button>
           );
@@ -71,20 +94,26 @@ export default function ResourcePage() {
       </div>
       <motion.div
         key={day}
-        initial={{ opacity: 0, x: direction * 8 }}
+        initial={{ opacity: 0, x: direction * 24 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: duration.ui, ease: outExpo }}
-        onPanEnd={(event, info) => {
-          if ((event as PointerEvent).pointerType !== 'touch') return;
-          if (Math.abs(info.offset.x) > 60 && Math.abs(info.offset.x) > 2 * Math.abs(info.offset.y))
-            go(index + (info.offset.x < 0 ? 1 : -1));
+        drag={touch ? 'x' : false}
+        dragDirectionLock
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.35}
+        onDragStart={() => (dragged.current = true)}
+        onDragEnd={(_, { offset, velocity }) => {
+          const throwX = offset.x + velocity.x * 0.15;
+          if (Math.abs(throwX) > 90) go(index + (throwX < 0 ? 1 : -1));
+          setTimeout(() => (dragged.current = false), 50);
         }}
-        style={{ touchAction: 'pan-y' }}
+        onClickCapture={(e) => dragged.current && e.stopPropagation()}
       >
         {availability.data ? (
           <SlotGrid
-            slots={availability.data.slots}
+            slots={slots}
             lost={lost}
+            picked={picked?.start}
             onPick={(s) => (s.status === 'mine' ? navigate('/me') : setPicked(s))}
           />
         ) : availability.isError ? (
@@ -92,13 +121,23 @@ export default function ResourcePage() {
             <Button onClick={() => void availability.refetch()}>Retry</Button>
           </Empty>
         ) : (
-          <Skeleton className="h-64" />
+          <div className="grid gap-6 md:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={i} className="h-72" />
+            ))}
+          </div>
         )}
       </motion.div>
       {picked && resource.data && (
         <BookingSheet
+          key={picked.start}
           resource={resource.data}
           slot={picked}
+          others={slots
+            .filter((s) => s.status === 'free' && s.start !== picked.start)
+            .sort((a, b) => Number(a.start < picked.start) - Number(b.start < picked.start))
+            .slice(0, 3)}
+          onPick={setPicked}
           onLost={setLost}
           onClose={() => setPicked(null)}
         />

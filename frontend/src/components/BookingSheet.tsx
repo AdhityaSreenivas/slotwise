@@ -1,26 +1,54 @@
+import { CheckCircle } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { one, useWrite } from '../api/hooks';
 import type { Resource, Slot } from '../api/schemas';
 import { useAuth } from '../lib/auth';
 import { dayLabel, time } from '../lib/time';
-import { duration, spring } from '../styles/motion';
-import Ticket from './Ticket';
-import { Button, Problem, Sheet } from './ui';
+import { duration, outExpo, spring } from '../styles/motion';
+import { addToCalendar } from '../lib/calendar';
+import { kinds } from '../lib/kinds';
+import { CheckInWindow } from './Ticket';
+import { Button, buttonClass, Problem, Sheet } from './ui';
 
-const linkButton =
-  'flex min-h-11 items-center justify-center rounded-xl bg-volt px-4 font-semibold text-void';
+const LottieCheck = lazy(() => import('./LottieCheck'));
+
+const linkButton = `${buttonClass()} w-full`;
+
+/** The confirmed time, letter by letter like a station board. */
+const Board = ({ text }: { text: string }) => (
+  <p aria-label={text} className="flex justify-center gap-1 font-mono text-2xl font-medium">
+    {[...text].map((c, i) =>
+      c === ' ' ? (
+        <span key={i} className="w-2" />
+      ) : (
+        <span
+          key={i}
+          aria-hidden
+          className="flip-in grid h-13 w-9 place-items-center rounded-lg bg-void text-volt"
+          style={{ animationDelay: `${200 + i * 45}ms` }}
+        >
+          {c}
+        </span>
+      ),
+    )}
+  </p>
+);
 
 export default function BookingSheet({
   resource,
   slot,
+  others,
+  onPick,
   onLost,
   onClose,
 }: {
   resource: Resource;
   slot: Slot;
+  others: Slot[];
+  onPick: (slot: Slot) => void;
   onLost: (start: string) => void;
   onClose: () => void;
 }) {
@@ -29,6 +57,7 @@ export default function BookingSheet({
   // One key per user action: a retry after a dropped connection reuses it.
   const key = useRef(crypto.randomUUID());
   const [lost, setLost] = useState(false);
+  const [copied, setCopied] = useState(false);
   const range = { resourceId: resource.id, start: slot.start, end: slot.end };
   const book = useWrite(async () => {
     try {
@@ -70,22 +99,65 @@ export default function BookingSheet({
         {title}
       </p>
       {book.data ? (
-        <div className="space-y-3">
-          <Ticket booking={book.data} fresh />
-          <Link to="/me" className={linkButton}>
-            View my bookings
-          </Link>
-        </div>
+        <>
+          <motion.div
+            aria-hidden
+            initial={{ clipPath: 'circle(0% at 50% 85%)' }}
+            animate={{ clipPath: 'circle(150% at 50% 85%)' }}
+            transition={{ duration: duration.sheet, ease: outExpo }}
+            className="absolute inset-0 bg-aqua"
+          />
+          <div className="relative space-y-4 text-center text-void">
+            <div className="mx-auto size-28">
+              <Suspense fallback={null}>
+                <LottieCheck />
+              </Suspense>
+            </div>
+            <p className="display text-2xl">{book.data.resourceName}</p>
+            <Board text={time(book.data.start)} />
+            <p className="font-semibold">{dayLabel(book.data.start)}</p>
+            <div className="rounded-card bg-void/10 p-4 text-sm">
+              <p className="font-semibold">Use the 6-character code printed at the venue.</p>
+              <CheckInWindow booking={book.data} />
+            </div>
+            <Link to="/me" className={`${buttonClass('dark')} w-full`}>
+              View my bookings
+            </Link>
+            <div className="grid grid-cols-2 gap-3">
+              <Button look="ghost" className="px-3!" onClick={() => addToCalendar(book.data!)}>
+                Add to calendar
+              </Button>
+              <Button
+                look="ghost"
+                className="px-3!"
+                onClick={() =>
+                  void navigator.clipboard.writeText(`${resource.name}, ${when}`).then(
+                    () => setCopied(true),
+                    () => undefined,
+                  )
+                }
+              >
+                {copied ? 'Copied' : 'Copy details'}
+              </Button>
+            </div>
+          </div>
+        </>
       ) : (
-        <motion.div layoutId="ticket" transition={spring} className="space-y-3">
-          <p className="font-mono text-lg">{when}</p>
+        <div className="space-y-5">
+          <div className={`rounded-card p-5 ${taken ? 'hatch' : kinds[resource.type].tone}`}>
+            <p className="font-semibold">{resource.name}</p>
+            <p className="my-1 font-mono text-4xl font-medium tracking-tight">{time(slot.start)}</p>
+            <p className="font-mono text-sm">
+              {dayLabel(slot.start)}, until {time(slot.end)}
+            </p>
+          </div>
           {join.data ? (
             <>
               <p>
-                Your position: <span className="font-mono text-xl">{join.data.position}</span>. If
+                Your position: <span className="font-mono text-2xl">{join.data.position}</span>. If
                 the slot opens we tell you here, and you get 10 minutes to take it.
               </p>
-              <Button look="quiet" className="w-full" onClick={onClose}>
+              <Button className="w-full" onClick={onClose}>
                 Done
               </Button>
             </>
@@ -97,12 +169,7 @@ export default function BookingSheet({
               </Link>
             </>
           ) : taken ? (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: duration.ui }}
-              className="space-y-3"
-            >
+            <>
               <p>
                 No problem. Join the waitlist and we offer it to you if it opens.
                 {slot.waitlistCount > 0 && ` ${slot.waitlistCount} already waiting.`}
@@ -111,27 +178,63 @@ export default function BookingSheet({
               <Button className="w-full" pending={join.isPending} onClick={() => join.mutate(null)}>
                 Join waitlist
               </Button>
-              <Button look="quiet" className="w-full" onClick={onClose}>
+              {lost && others.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, x: 40 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={spring}
+                  className="rounded-card bg-pulse p-5 text-void"
+                >
+                  <p className="mb-3 font-semibold">Or take one of the next free slots:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {others.map((s) => (
+                      <button
+                        key={s.start}
+                        type="button"
+                        onClick={() => onPick(s)}
+                        className="min-h-11 rounded-full bg-void px-4 font-mono font-medium text-volt transition-transform active:scale-[0.96]"
+                      >
+                        {time(s.start)}
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+              <Button look="ghost" className="w-full" onClick={onClose}>
                 Pick another time
               </Button>
-            </motion.div>
+            </>
           ) : (
             <>
-              <ul className="list-inside list-disc text-sm text-muted">
-                <li>You can hold {rules.maxActivePerUser} bookings at a time.</li>
-                <li>Up to {rules.maxMinutesPerDay} minutes a day here.</li>
-                <li>
-                  Cancelling less than {rules.lateCancelMinutes} minutes before counts as a strike.
-                </li>
-                <li>Check in at the venue with the printed code, or the slot is released.</li>
+              <ul className="space-y-2 text-sm">
+                {[
+                  `You can hold ${rules.maxActivePerUser} bookings at a time.`,
+                  `Up to ${rules.maxMinutesPerDay} minutes a day here.`,
+                  `Cancelling less than ${rules.lateCancelMinutes} minutes before counts as a strike.`,
+                  'Check in at the venue with the printed code, or the slot is released.',
+                ].map((text) => (
+                  <li key={text} className="flex gap-3">
+                    <CheckCircle
+                      size={20}
+                      weight="fill"
+                      aria-hidden
+                      className="shrink-0 text-electric"
+                    />
+                    {text}
+                  </li>
+                ))}
               </ul>
               <Problem error={book.error} />
-              <Button className="w-full" pending={book.isPending} onClick={() => book.mutate(null)}>
+              <Button
+                className="min-h-16 w-full text-xl"
+                pending={book.isPending}
+                onClick={() => book.mutate(null)}
+              >
                 Book {time(slot.start)}
               </Button>
             </>
           )}
-        </motion.div>
+        </div>
       )}
     </Sheet>
   );
