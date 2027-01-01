@@ -8,6 +8,7 @@
 | API | https://slotwise-acma.onrender.com/api/v1/health |
 | Demo video | **TODO: add the link here** |
 | Project documentation | [docs/PROJECT.md](docs/PROJECT.md): the workflow, why the old way fails, our solution and its limits |
+| Answers to the judging questions | [docs/PROJECT.md, section 7](docs/PROJECT.md#7-answers-to-the-judging-questions) |
 | Edge cases | On the site at [/edge-cases](https://slotwise-chi-coral.vercel.app/edge-cases) |
 
 Built for Dev Duel (Elan & nVision 2027, IIT Hyderabad), theme *Beyond the Group Chat*, focus area
@@ -42,6 +43,39 @@ On our campus, courts, lab benches and seminar rooms are booked in a WhatsApp gr
 **Why switch?** The link to a court answers "is it free?" faster than the group can, without an account. A
 booking is final, a missed booking frees the slot for the next person, and people who stay on paper still
 count, because the caretaker adds them. More in [docs/PROJECT.md](docs/PROJECT.md).
+
+## What people at other colleges say
+
+These are reactions to Slotwise from people at other colleges, in their own words. They have not used it on their
+own campus yet.
+
+> "This is a really useful solution, i have always wanted to do this myself but just wasn't able to. I would definitely use this over calls and whatsapp anyday. Great idea and well executed. Waiting for this to be in my campus"
+>
+> **Krishna, MSAP**
+
+<!-- -->
+
+> "Wow, if only our college had something like this."
+>
+> **Dhanya, SKCET**
+
+<!-- -->
+
+> "This would be very useful not only in my college, but in the whole town. I would much rather book through such a service than have to deal with so many calls and messages"
+>
+> **Shivashylee, Krishna University**
+
+<!-- -->
+
+> "I love the idea of such a booking service, would have prevented so many petty fights from taking place."
+>
+> **Roger Prakas, KPR**
+
+<!-- -->
+
+> "We have the hall booking system in our portal. but we seriously need the sports arena booking system in our college, it is getting too crowded and out of control nowadays. Especially with the freshers."
+>
+> **SRM**
 
 ## What it does
 

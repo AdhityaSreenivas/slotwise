@@ -56,6 +56,26 @@ const parts = [
   ],
 ] as const;
 
+const quotes = [
+  [
+    "This is a really useful solution, i have always wanted to do this myself but just wasn't able to. I would definitely use this over calls and whatsapp anyday. Great idea and well executed. Waiting for this to be in my campus",
+    'Krishna, MSAP',
+  ],
+  ['Wow, if only our college had something like this.', 'Dhanya, SKCET'],
+  [
+    'This would be very useful not only in my college, but in the whole town. I would much rather book through such a service than have to deal with so many calls and messages',
+    'Shivashylee, Krishna University',
+  ],
+  [
+    'I love the idea of such a booking service, would have prevented so many petty fights from taking place.',
+    'Roger Prakas, KPR',
+  ],
+  [
+    'We have the hall booking system in our portal. but we seriously need the sports arena booking system in our college, it is getting too crowded and out of control nowadays. Especially with the freshers.',
+    'SRM',
+  ],
+] as const;
+
 export default function About() {
   return (
     <>
@@ -105,6 +125,25 @@ export default function About() {
         </ul>
       </section>
 
+      <section className="mt-14">
+        <h2 className="mb-5 text-4xl">What people at other colleges say</h2>
+        <p className="mb-5 max-w-3xl">
+          Reactions to Slotwise, in their own words. They have not used it on their own campus yet.
+        </p>
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {quotes.map(([text, who], i) => (
+            <li key={who} className={i === 0 ? 'md:col-span-2' : ''}>
+              <figure
+                className={`flex h-full flex-col justify-between gap-5 rounded-card p-6 ${i === 0 ? 'bg-volt text-void' : 'border border-line bg-card'}`}
+              >
+                <blockquote className="text-lg">“{text}”</blockquote>
+                <figcaption className="font-semibold">{who}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="mt-14 rounded-[28px] bg-void p-7 text-white md:p-12">
         <h2 className="mb-4 text-4xl">The hard part is the exceptions</h2>
         <p className="mb-6 max-w-2xl text-xl">
@@ -143,8 +182,8 @@ export default function About() {
         <p className="max-w-3xl">
           Team Perfectionists, for Dev Duel at Elan and nVision 2027, IIT Hyderabad. Adhitya
           Sreenivas S built the backend and Alshadh S the frontend, with Claude Code, Google
-          Antigravity and OpenCode as AI tools. All people and bookings on this site are made up,
-          and the photos are stock pictures, not the real venues.
+          Antigravity and OpenCode as AI tools. Apart from the quotes above, all people and bookings
+          on this site are made up, and the photos are stock pictures, not the real venues.
         </p>
       </section>
     </>
