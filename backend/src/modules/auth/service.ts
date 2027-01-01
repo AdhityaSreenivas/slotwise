@@ -4,6 +4,7 @@ import { config } from '../../config.js';
 import { AppError, isDuplicateKey } from '../../lib/errors.js';
 import { User, serializeUser, type UserDoc } from './model.js';
 import type { LoginInput, RegisterInput } from './schema.js';
+import { mailEmailCode, newEmailCode } from './verification.js';
 
 export const hashPassword = (password: string) => bcrypt.hash(password, config.bcryptCost);
 
@@ -28,7 +29,12 @@ export async function register({ name, email, password }: RegisterInput) {
   }
   try {
     // The role is never read from input: everyone starts as a student.
-    return session(await User.create({ name, email, passwordHash: await hashPassword(password) }));
+    const passwordHash = await hashPassword(password);
+    if (!config.verifyEmail) return session(await User.create({ name, email, passwordHash }));
+    const { code, emailCode } = newEmailCode(new Date());
+    const user = await User.create({ name, email, passwordHash, emailCode });
+    void mailEmailCode(email, code); // Not awaited: a slow mail server must not slow down sign-up.
+    return session(user);
   } catch (error) {
     if (!isDuplicateKey(error)) throw error;
     throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');

@@ -21,6 +21,7 @@ describe('register and login', () => {
       role: 'student',
       strikes: 0,
       suspendedUntil: null,
+      emailVerified: true,
     });
     const login = await api.post('/auth/login', null, {
       email: 'asha@campus.test',
@@ -76,14 +77,42 @@ describe('register and login', () => {
     expect(unknown.body).toEqual(wrong.body);
   });
 
-  it('limits login attempts to 10 per IP', async () => {
+  it('limits failed logins per account, also from changing addresses', async () => {
     const api = client();
     const statuses: number[] = [];
     for (let i = 0; i < 11; i += 1) {
-      const res = await api.post('/auth/login', null, { email: 'x@campus.test', password: 'n' });
+      const res = await api.post(
+        '/auth/login',
+        null,
+        { email: i % 2 ? 'x@campus.test' : ' X@Campus.test ', password: 'n' },
+        { 'X-Forwarded-For': `203.0.113.${i}` },
+      );
       statuses.push(res.status);
     }
     expect(statuses).toEqual([...Array<number>(10).fill(401), 429]);
+    // Another account on the same campus network is not affected.
+    const other = await api.post('/auth/login', null, { email: 'y@campus.test', password: 'n' });
+    expect(other.status).toBe(401);
+  });
+
+  it('does not count successful logins, so a shared network is not locked out', async () => {
+    const api = client();
+    await api.post('/auth/register', null, person);
+    for (let i = 0; i < 12; i += 1) {
+      const res = await api.post('/auth/login', null, {
+        email: person.email,
+        password: person.password,
+      });
+      expect(res.status).toBe(200);
+    }
+  });
+
+  it('refuses a + address, which would be a second account on one mailbox', async () => {
+    const res = await client().post('/auth/register', null, {
+      ...person,
+      email: 'asha+2@campus.test',
+    });
+    expect([res.status, codeOf(res)]).toEqual([400, 'VALIDATION']);
   });
 });
 

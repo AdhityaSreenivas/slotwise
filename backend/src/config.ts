@@ -26,6 +26,7 @@ const envSchema = z.object({
     .default('campus.test')
     .transform((value) => list(value.toLowerCase())),
   SMTP_URL: z.string().default(''),
+  VERIFY_EMAIL: z.enum(['true', 'false']).default('false'),
   EMAIL_FROM: z.string().default('Slotwise <no-reply@campus.test>'),
   LOG_LEVEL: z.string().default('info'),
 });
@@ -37,6 +38,9 @@ if (!parsed.success) {
   throw new Error(`Missing or invalid environment variables: ${names.join(', ')}`);
 }
 const env = parsed.data;
+if (env.VERIFY_EMAIL === 'true' && !env.SMTP_URL) {
+  throw new Error('VERIFY_EMAIL needs SMTP_URL, or nobody could finish signing up');
+}
 
 export const config = {
   env: env.NODE_ENV,
@@ -53,11 +57,15 @@ export const config = {
   allowedEmailDomains: env.ALLOWED_EMAIL_DOMAINS,
   smtpUrl: env.SMTP_URL,
   emailFrom: env.EMAIL_FROM,
+  verifyEmail: env.VERIFY_EMAIL === 'true',
   logLevel: env.LOG_LEVEL,
   bodyLimit: '50kb',
   bcryptCost: 10,
   rateLimits: {
-    auth: { windowMs: 15 * 60_000, limit: 10 },
+    // Only failures count for login: a whole hostel can share one public address.
+    loginPerAccount: { windowMs: 15 * 60_000, limit: 10 },
+    loginPerIp: { windowMs: 15 * 60_000, limit: 50 },
+    registerPerIp: { windowMs: 15 * 60_000, limit: 20 },
     writes: { windowMs: 60_000, limit: 60 },
   },
   sweepIntervalMs: 60_000,
@@ -78,7 +86,11 @@ export const policy = {
   strikeWindowDays: 30,
   strikesToSuspend: 3,
   suspensionDays: 7,
+  cancelGraceMinutes: 5,
   offerMinutes: 10,
   reminderBeforeMinutes: 30,
   maxBlockDays: 31,
+  emailCodeMinutes: 15,
+  emailCodeTries: 5,
+  emailCodeResendSeconds: 60,
 } as const;

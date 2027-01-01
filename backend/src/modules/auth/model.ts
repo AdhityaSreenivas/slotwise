@@ -10,6 +10,14 @@ export interface Strike {
   bookingId: Types.ObjectId;
 }
 
+/** The code mailed to a new account. It exists only until the address is confirmed. */
+export interface EmailCode {
+  hash: string;
+  sentAt: Date;
+  expiresAt: Date;
+  triesLeft: number;
+}
+
 export interface UserFields {
   name: string;
   email: string;
@@ -17,6 +25,8 @@ export interface UserFields {
   role: Role;
   strikes: Strike[];
   suspendedUntil: Date | null;
+  /** Null means confirmed, or that this server does not ask for it. */
+  emailCode: EmailCode | null;
   /** Bumped by every booking so that two bookings by one user cannot commit side by side. */
   bookingSeq: number;
 }
@@ -31,6 +41,16 @@ const strikeSchema = new Schema<Strike>(
   { _id: false },
 );
 
+const emailCodeSchema = new Schema<EmailCode>(
+  {
+    hash: { type: String, required: true },
+    sentAt: { type: Date, required: true },
+    expiresAt: { type: Date, required: true },
+    triesLeft: { type: Number, required: true },
+  },
+  { _id: false },
+);
+
 const userSchema = new Schema<UserFields>({
   name: { type: String, required: true },
   email: { type: String, required: true, lowercase: true },
@@ -38,6 +58,7 @@ const userSchema = new Schema<UserFields>({
   role: { type: String, enum: ['student', 'staff', 'admin'], default: 'student' },
   strikes: { type: [strikeSchema], default: [] },
   suspendedUntil: { type: Date, default: null },
+  emailCode: { type: emailCodeSchema, default: null },
   bookingSeq: { type: Number, default: 0 },
 });
 userSchema.index({ email: 1 }, { unique: true, name: 'uniq_email' });
@@ -59,4 +80,5 @@ export const serializeUser = (user: UserDoc, now = new Date()) => ({
   role: user.role,
   strikes: countRecentStrikes(user.strikes, now),
   suspendedUntil: isSuspended(user, now) ? user.suspendedUntil!.toISOString() : null,
+  emailVerified: !user.emailCode,
 });
