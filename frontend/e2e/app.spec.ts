@@ -6,6 +6,9 @@ async function signIn(page: Page, who: 'Student' | 'Staff' | 'Admin') {
   await page.getByRole('button', { name: who, exact: true }).click();
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/app$/);
+  // The shell must know who signed in without a reload.
+  await expect(page.getByRole('button', { name: /^Notifications/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveCount(0);
 }
 async function openTomorrow(page: Page, slot: string) {
   await page.goto('/r/r1');
@@ -30,6 +33,7 @@ test('lost race offers the waitlist, and the offer can be taken', async ({ page 
   await page.getByRole('button', { name: 'Book 8:00 PM' }).click();
   await expect(page.getByRole('heading', { name: 'Someone booked this first' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pick another time' })).toBeVisible();
+  await expect(page.getByText('Or take one of the next free slots:')).toBeVisible();
   await page.getByRole('button', { name: 'Join waitlist' }).click();
   await expect(page.getByText('Your position:')).toBeVisible();
   await page.getByRole('button', { name: 'Done' }).click();
@@ -122,7 +126,7 @@ test('landing shows everything with reduced motion', async ({ page }) => {
     'I said first',
     'One slot, one owner.',
     'How it works',
-    'Check in',
+    'Check in with a code',
     'Badminton Court 1',
     'Your slot is waiting.',
   ]) {
@@ -137,4 +141,17 @@ test('landing shows everything with reduced motion', async ({ page }) => {
     });
     expect(opacity, text).toBe(1);
   }
+});
+
+test('landing plays to the end with full motion and no errors', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  for (let i = 0; i < 12; i++) {
+    await page.evaluate((n) => scrollTo(0, (document.body.scrollHeight * n) / 12), i + 1);
+    await page.waitForTimeout(250);
+  }
+  await expect(page.getByRole('link', { name: "See what's free" }).last()).toBeInViewport();
+  expect(errors).toEqual([]);
 });

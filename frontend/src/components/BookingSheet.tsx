@@ -1,4 +1,4 @@
-import { CheckCircle } from '@phosphor-icons/react';
+import { Check, CheckCircle } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
 import { lazy, Suspense, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -7,7 +7,7 @@ import { one, useWrite } from '../api/hooks';
 import type { Resource, Slot } from '../api/schemas';
 import { useAuth } from '../lib/auth';
 import { dayLabel, time } from '../lib/time';
-import { duration, outExpo, spring } from '../styles/motion';
+import { duration, outExpo, spring, still } from '../styles/motion';
 import { addToCalendar } from '../lib/calendar';
 import { kinds } from '../lib/kinds';
 import { CheckInWindow } from './Ticket';
@@ -16,6 +16,13 @@ import { Button, buttonClass, Problem, Sheet } from './ui';
 const LottieCheck = lazy(() => import('./LottieCheck'));
 
 const linkButton = `${buttonClass()} w-full`;
+
+// Shown at once, and instead of the animation with reduced motion.
+const tick = (
+  <span className="m-2 grid size-24 place-items-center rounded-full bg-void text-volt">
+    <Check size={52} weight="bold" aria-hidden />
+  </span>
+);
 
 /** The confirmed time, letter by letter like a station board. */
 const Board = ({ text }: { text: string }) => (
@@ -109,9 +116,13 @@ export default function BookingSheet({
           />
           <div className="relative space-y-4 text-center text-void">
             <div className="mx-auto size-28">
-              <Suspense fallback={null}>
-                <LottieCheck />
-              </Suspense>
+              {still() ? (
+                tick
+              ) : (
+                <Suspense fallback={tick}>
+                  <LottieCheck />
+                </Suspense>
+              )}
             </div>
             <p className="display text-2xl">{book.data.resourceName}</p>
             <Board text={time(book.data.start)} />
