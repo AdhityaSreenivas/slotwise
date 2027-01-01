@@ -1,9 +1,9 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 import type { Booking } from '../api/schemas';
 import { countdown, dayLabel, time } from '../lib/time';
 import { useNow } from '../lib/useNow';
-import { duration, outExpo, spring } from '../styles/motion';
+import { duration } from '../styles/motion';
 
 const states: Record<Booking['status'], string> = {
   confirmed: 'Confirmed',
@@ -31,57 +31,42 @@ export function CheckInWindow({ booking }: { booking: Booking }) {
   );
 }
 
-export default function Ticket({
-  booking,
-  fresh,
-  children,
-}: {
-  booking: Booking;
-  fresh?: boolean;
-  children?: ReactNode;
-}) {
-  const reduce = useReducedMotion();
+const stripe: Record<Booking['status'], string> = {
+  confirmed: 'bg-volt',
+  checked_in: 'bg-aqua',
+  cancelled: 'bg-off',
+  no_show: 'bg-sun',
+  admin_cancelled: 'bg-pulse',
+};
+
+export default function Ticket({ booking, children }: { booking: Booking; children?: ReactNode }) {
   return (
-    <motion.article
-      layoutId={fresh ? 'ticket' : undefined}
-      transition={spring}
-      className="rounded-2xl border border-line bg-card"
-    >
+    <article className="group relative flex h-full overflow-hidden rounded-card bg-card shadow-float">
+      <span aria-hidden className={`w-3 shrink-0 ${stripe[booking.status]}`} />
       <motion.div
         key={booking.status}
-        initial={{ opacity: 0, rotateX: fresh ? 0 : 60 }}
+        initial={{ opacity: 0, rotateX: 60 }}
         animate={{ opacity: 1, rotateX: 0 }}
         transition={{ duration: duration.ui }}
-        className="space-y-2 p-4"
+        className="min-w-0 flex-1 p-5"
       >
-        {fresh && (
-          <svg viewBox="0 0 48 48" className="mx-auto size-16" aria-hidden>
-            <circle cx="24" cy="24" r="22" className="fill-volt" />
-            <motion.path
-              d="M14 25l7 7 13-15"
-              fill="none"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="stroke-void"
-              initial={{ pathLength: reduce ? 1 : 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 0.4, ease: outExpo }}
-            />
-          </svg>
-        )}
-        <h3 className="text-lg">{booking.resourceName}</h3>
-        <p className="font-mono">
-          {dayLabel(booking.start)}, {time(booking.start)} to {time(booking.end)}
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-2xl">{booking.resourceName}</h3>
+          <p
+            className={`shrink-0 rounded-full px-3 py-1 text-sm font-semibold text-void ${stripe[booking.status]}`}
+          >
+            {states[booking.status]}
+          </p>
+        </div>
+        <p className="mt-4 font-mono text-4xl font-medium tracking-tight">{time(booking.start)}</p>
+        <p className="font-mono text-sm">
+          {dayLabel(booking.start)}, until {time(booking.end)}
         </p>
-        <p className="inline-block rounded-full bg-haze px-3 py-1 text-sm font-semibold">
-          {states[booking.status]}
-        </p>
-        <div className="text-sm text-muted">
+        <div className="mt-3 text-sm text-muted">
           <CheckInWindow booking={booking} />
         </div>
         {children}
       </motion.div>
-    </motion.article>
+    </article>
   );
 }

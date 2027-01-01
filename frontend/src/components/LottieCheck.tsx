@@ -1,4 +1,4 @@
-import Lottie from 'lottie-react';
+import { Lottie } from 'lottie-react';
 import check from '../lib/check.json';
 import { still } from '../styles/motion';
 
