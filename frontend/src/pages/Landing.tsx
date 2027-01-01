@@ -11,6 +11,7 @@ import Magnetic from '../components/Magnetic';
 import { Button, Rolling, Skeleton } from '../components/ui';
 import { dateKey } from '../lib/time';
 import { iconFor, kinds } from '../lib/kinds';
+import { photoFor, photos } from '../lib/photos';
 import { duration, still } from '../styles/motion';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -135,6 +136,7 @@ export default function Landing() {
           ease: 'expo.out',
         });
         gsap.from('.argue i', { scaleX: 0, delay: 1.1, duration: 0.5, ease: 'expo.out' });
+        gsap.from('.lift', { y: 24, delay: 0.3, duration: 0.6, ease: 'expo.out' });
         gsap.from('.rise', {
           y: 24,
           opacity: 0,
@@ -199,6 +201,53 @@ export default function Landing() {
           story.from(el, { opacity: 0, y: 20, duration: 5 }, 70 + i * 3),
         );
         story.to({}, { duration: 8 }, 92);
+
+        // Photos: one picture opens to fill the screen while the others fly past it.
+        const open = gsap.timeline({
+          defaults: { ease: 'none' },
+          scrollTrigger: {
+            trigger: '.real',
+            start: 'top top',
+            end: '+=130%',
+            pin: true,
+            scrub: 0.4,
+          },
+        });
+        const paths = [
+          [0, 0],
+          [-95, -60],
+          [95, -50],
+          [-90, 65],
+          [95, 60],
+        ] as const;
+        all('.shot').forEach((el, i) => {
+          const [x, y] = paths[i]!;
+          if (i === 0) {
+            open.fromTo(
+              el,
+              { scale: 0.3, borderRadius: 90 },
+              { scale: 1, borderRadius: 0, duration: 7, ease: 'power2.inOut' },
+              1,
+            );
+          } else {
+            open.fromTo(
+              el,
+              { scale: 0.5, opacity: 1 },
+              {
+                scale: 1.25,
+                x: () => (innerWidth * x) / 100,
+                y: () => (innerHeight * y) / 100,
+                duration: 6,
+                ease: 'power1.in',
+              },
+              1,
+            );
+          }
+        });
+        all('.real-title span').forEach((el, i) =>
+          open.from(el, { y: 90 * amp, opacity: 0, duration: 2, ease: 'power3.out' }, 7 + i),
+        );
+        open.to({}, { duration: 2 });
 
         // S3: sideways on wide screens, a plain stack on phones.
         if (wide) {
@@ -322,7 +371,39 @@ export default function Landing() {
 
   // The list changes the page height once it loads.
   useEffect(() => {
-    if (ready) ScrollTrigger.refresh();
+    if (!ready) return;
+    const context = gsap.context(() => {
+      if (!still()) {
+        gsap.utils.toArray<HTMLElement>('.live').forEach((card, i) => {
+          gsap.from(card, {
+            y: 80,
+            rotation: i % 2 ? 3 : -3,
+            opacity: 0,
+            duration: duration.reveal,
+            ease: 'expo.out',
+            delay: (i % 3) * 0.08,
+            scrollTrigger: { trigger: card.parentElement, start: 'top 90%' },
+          });
+          gsap.fromTo(
+            card.querySelector('.drag-photo'),
+            { yPercent: -8 },
+            {
+              yPercent: 8,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card.parentElement,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            },
+          );
+        });
+      }
+    }, root);
+    ScrollTrigger.sort();
+    ScrollTrigger.refresh();
+    return () => context.revert();
   }, [ready]);
 
   return (
@@ -359,7 +440,7 @@ export default function Landing() {
               </span>
             </h1>
             <div className="mt-6 max-w-sm">
-              <p className="rise mb-5 text-base md:text-xl">
+              <p className="lift mb-5 text-base md:text-xl">
                 Courts, lab benches and seminar rooms. One live timetable for the whole campus.
               </p>
               <div className="flex flex-wrap gap-3">
@@ -429,6 +510,28 @@ export default function Landing() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="real relative flex min-h-svh flex-col items-center justify-center gap-8 overflow-hidden bg-void px-5 py-18">
+          <div aria-hidden className="collage">
+            {[photos.badminton1, photos.printer, photos.tennis, photos.room, photos.squash].map(
+              (src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt=""
+                  loading="lazy"
+                  width={1100}
+                  height={825}
+                  className={`shot shot-${i}`}
+                />
+              ),
+            )}
+          </div>
+          <h2 className="real-title relative text-center text-4xl md:text-9xl">
+            <span className="block">Real places.</span>{' '}
+            <span className="block text-volt">Real time.</span>
+          </h2>
         </section>
 
         <section
@@ -552,15 +655,27 @@ export default function Landing() {
                 <li key={r.id}>
                   <Link
                     to={`/r/${r.id}`}
-                    className={`flex min-h-28 items-center gap-4 rounded-card p-5 transition-transform hover:-translate-y-1 active:scale-[0.96] ${tone}`}
+                    className="live group relative block h-80 overflow-hidden rounded-[28px] transition-transform duration-200 active:scale-[0.96]"
                   >
-                    <Icon aria-hidden weight="duotone" className="size-12 shrink-0" />
-                    <span>
-                      <span className="display block text-xl">{r.name}</span>
-                      <span className="font-mono text-sm">
-                        {days[i]?.data
-                          ? `${days[i].data.slots.filter((s) => s.status === 'free').length} free today`
-                          : 'Checking'}
+                    <img
+                      src={photoFor(r.name, r.type)}
+                      alt=""
+                      loading="lazy"
+                      width={1100}
+                      height={825}
+                      className="drag-photo absolute inset-x-0 -top-[12%] h-[124%] w-full object-cover"
+                    />
+                    <span
+                      className={`absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-card p-4 transition-transform duration-200 group-hover:-translate-y-2 ${tone}`}
+                    >
+                      <Icon aria-hidden weight="bold" className="size-8 shrink-0" />
+                      <span>
+                        <span className="display block text-xl">{r.name}</span>
+                        <span className="font-mono text-sm">
+                          {days[i]?.data
+                            ? `${days[i].data.slots.filter((s) => s.status === 'free').length} free today`
+                            : 'Checking'}
+                        </span>
                       </span>
                     </span>
                   </Link>

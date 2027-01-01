@@ -58,3 +58,7 @@ localStorage; clear site data to reset it.
 GSAP (ScrollTrigger, SplitText), three.js, React Three Fiber, lottie-react, Framer Motion (`motion`), Lenis, TanStack Query, Zod, MSW,
 Phosphor icons, Tailwind CSS, and the Bricolage Grotesque, IBM Plex Sans and IBM Plex Mono fonts
 through Fontsource.
+
+### Photos
+From Unsplash, free to use under the Unsplash License. They are sample pictures, not photos of the IIT Hyderabad venues.
+[Badminton 1](https://unsplash.com/photos/UR_mNYmpwco), [Badminton 2](https://unsplash.com/photos/gW8QI8AGZ74), [Tennis](https://unsplash.com/photos/lfOsU31xeBQ), [Squash](https://unsplash.com/photos/Ucz3or3qDDA), [3D printer](https://unsplash.com/photos/7_wQVYcXkL8), [Oscilloscope](https://unsplash.com/photos/Ky0B3cBJGKo), [Room](https://unsplash.com/photos/jBS44aPweh4).

@@ -6,6 +6,7 @@ import { useAvailabilities, useResources } from '../api/hooks';
 import type { Resource } from '../api/schemas';
 import { Button, Empty, Pills, Problem, Skeleton, Title } from '../components/ui';
 import { iconFor, kinds } from '../lib/kinds';
+import { photoFor } from '../lib/photos';
 import { dateKey, time } from '../lib/time';
 import { duration, outExpo } from '../styles/motion';
 
@@ -61,15 +62,25 @@ export default function Browse() {
                 to={`/r/${r.id}`}
                 className="group block overflow-hidden rounded-card bg-card shadow-float transition-transform duration-200 hover:-translate-y-1 active:scale-[0.96]"
               >
-                <div
-                  className={`relative flex h-36 items-end justify-between overflow-hidden p-5 sm:h-48 ${kinds[r.type].tone}`}
-                >
-                  <ArrowUpRight size={28} weight="bold" aria-hidden />
-                  <Icon
-                    aria-hidden
-                    weight="duotone"
-                    className="absolute -top-3 -right-4 size-40 transition-transform duration-200 group-hover:rotate-8 group-active:rotate-8 sm:size-52"
+                <div className={`relative h-44 overflow-hidden sm:h-56 ${kinds[r.type].tone}`}>
+                  <motion.img
+                    src={photoFor(r.name, r.type)}
+                    alt=""
+                    width={1100}
+                    height={825}
+                    initial={first ? { scale: 1.25, opacity: 0 } : false}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ duration: duration.sheet, ease: outExpo, delay: i * 0.04 }}
+                    className="photo size-full object-cover"
                   />
+                  <span
+                    className={`absolute bottom-4 left-4 grid size-14 place-items-center rounded-full transition-transform duration-200 group-hover:rotate-8 group-hover:scale-110 ${kinds[r.type].tone}`}
+                  >
+                    <Icon aria-hidden weight="bold" size={28} />
+                  </span>
+                  <span className="absolute right-4 bottom-4 grid size-11 place-items-center rounded-full bg-void text-white">
+                    <ArrowUpRight size={20} weight="bold" aria-hidden />
+                  </span>
                 </div>
                 <div className="p-5">
                   <h2 className="text-2xl">{r.name}</h2>
