@@ -39,6 +39,10 @@ adminRoutes.post('/resources/:id/rotate-code', async (req, res) => {
   res.json({ checkInCode: await admin.rotateCode(currentUser(req), id) });
 });
 
+adminRoutes.get('/blocks', adminOnly, async (_req, res) => {
+  res.json({ blocks: await blocks.listBlocks(new Date()) });
+});
+
 adminRoutes.post('/blocks', adminOnly, async (req, res) => {
   const body = parse(input.blockBody, req.body);
   res.status(201).json(await blocks.createBlock(currentUser(req), body, new Date()));

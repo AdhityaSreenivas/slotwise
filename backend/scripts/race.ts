@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const REQUESTS = 50;
-const RACERS = 5; // Few, because the server allows 10 logins per 15 minutes from one address.
+const RACERS = 5; // The seeded racer accounts.
 
 const args = process.argv.slice(2);
 const target = args.find((arg) => !arg.startsWith('--')) ?? 'http://localhost:4000';

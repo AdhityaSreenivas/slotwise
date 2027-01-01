@@ -1,4 +1,4 @@
-# Slotwise API contract v1
+# Slotwise API contract v1.1
 
 Frontend (Alshadh S) and backend (Adhitya Sreenivas S) both build to this file.
 Change it only by a commit that both of you agree on, and bump the version line.
@@ -14,7 +14,7 @@ Change it only by a commit that both of you agree on, and bump the version line.
 - Lists are newest first unless stated. Pagination: ?limit=20&cursor=<id>, response has "nextCursor".
 
 ## Shapes
-User         { id, name, email, role, strikes, suspendedUntil: string|null }
+User         { id, name, email, role, strikes, suspendedUntil: string|null, emailVerified }
 Resource     { id, name, type: "court"|"equipment"|"room", location, slotMinutes, openTime: "06:00",
                closeTime: "22:00", isActive,
                rules: { maxAdvanceDays, maxActivePerUser, maxMinutesPerDay, lateCancelMinutes } }
@@ -31,9 +31,13 @@ AuditEntry   { id, actorId, actorName, action, targetType, targetId, reason, cre
 
 ## Auth
 POST /auth/register          {name, email, password}            -> 201 {user, token}
-     400 VALIDATION | 403 EMAIL_DOMAIN_NOT_ALLOWED | 409 EMAIL_TAKEN
+     400 VALIDATION (also for an address with +) | 403 EMAIL_DOMAIN_NOT_ALLOWED | 409 EMAIL_TAKEN
+     With VERIFY_EMAIL=true the user starts with emailVerified: false and gets a 6-digit code by email.
+POST /auth/verify-email [auth]  {code}                          -> 200 {user}
+     400 EMAIL_CODE_INVALID (wrong, older than 15 minutes, or five tries used)
+POST /auth/resend-code [auth]                                   -> 204 | 429 RATE_LIMITED (once a minute)
 POST /auth/login             {email, password}                  -> 200 {user, token}
-     401 INVALID_CREDENTIALS | 429 RATE_LIMITED
+     401 INVALID_CREDENTIALS | 429 RATE_LIMITED (10 failures per account or 50 per address in 15 minutes)
 GET  /auth/me [auth]                                            -> 200 {user}
 
 ## Resources and availability (no login needed, so a link can be shared in the old group)
@@ -46,13 +50,15 @@ GET  /resources/:id/availability?date=YYYY-MM-DD                -> 200 {resource
 POST /bookings [auth]   header Idempotency-Key: <uuid>          -> 201 {booking}
      body {resourceId, start, end}   (start and end on slot boundaries, one or more slots)
      Same Idempotency-Key again returns the first result with 200, never a second booking.
-     409 SLOT_TAKEN | 409 SLOT_BLOCKED | 403 SUSPENDED |
+     The same key for a different request is refused: 409 IDEMPOTENCY_KEY_REUSED.
+     409 SLOT_TAKEN | 409 SLOT_BLOCKED | 403 SUSPENDED | 403 EMAIL_NOT_VERIFIED |
      422 RULE_VIOLATION details {rule: "maxAdvanceDays"|"maxActivePerUser"|"maxMinutesPerDay"|
-         "outsideHours"|"inPast"|"notOnSlotBoundary"}
+         "outsideHours"|"inPast"|"notOnSlotBoundary"|"twoPlacesAtOnce"}
 GET  /bookings/me?when=upcoming|past [auth]                     -> 200 {bookings: Booking[]}
 GET  /bookings/:id [auth, owner or staff]                       -> 200 {booking}
 POST /bookings/:id/cancel [auth, owner]   {reason?}             -> 200 {booking, strikeAdded: boolean}
-     strikeAdded is true when cancelled less than lateCancelMinutes before start.
+     strikeAdded is true when cancelled less than lateCancelMinutes before start, except in the
+     first 5 minutes after booking.
      409 NOT_CANCELLABLE
 POST /bookings/:id/check-in [auth, owner]  {code}               -> 200 {booking}
      The code is printed at the court or lab bench; staff can rotate it.
@@ -60,7 +66,8 @@ POST /bookings/:id/check-in [auth, owner]  {code}               -> 200 {booking}
 
 ## Waitlist
 POST   /waitlist [auth]  {resourceId, start, end}               -> 201 {entry}
-       409 SLOT_FREE (book it instead) | 409 ALREADY_WAITING | 403 SUSPENDED
+       409 SLOT_FREE (book it instead) | 409 ALREADY_WAITING | 403 SUSPENDED |
+       403 EMAIL_NOT_VERIFIED
 GET    /waitlist/me [auth]                                      -> 200 {entries: WaitlistEntry[]}
 POST   /waitlist/:id/accept [auth, owner]                       -> 201 {booking}
        410 OFFER_EXPIRED | 409 NOT_OFFERED
@@ -78,6 +85,7 @@ POST   /admin/walk-ins [staff]  {resourceId, start, end, name, note?}  -> 201 {b
 POST   /admin/bookings/:id/check-in [staff]                     -> 200 {booking}
 POST   /admin/bookings/:id/cancel [staff]  {reason}             -> 200 {booking}   (no strike, user told)
 POST   /admin/blocks [admin]  {resourceId, start, end, reason}  -> 201 {block, cancelledBookingIds}
+GET    /admin/blocks [admin]                                    -> 200 {blocks: Block[]}   (not over yet, next first)
 DELETE /admin/blocks/:id [admin]                                -> 204
 GET    /admin/users?q= [admin]                                  -> 200 {users: User[]}
 POST   /admin/users/:id/clear-strikes [admin]  {reason}         -> 200 {user}
