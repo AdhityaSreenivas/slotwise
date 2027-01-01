@@ -282,7 +282,6 @@ button:not(:disabled) {
   }
 }
 .flip-in {
-  display: inline-block;
   animation: flip-in 0.3s var(--ease-expo) backwards;
 }
 @keyframes fade {

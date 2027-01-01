@@ -55,6 +55,6 @@ localStorage; clear site data to reset it.
 - OpenCode: final review (planned).
 
 ## Credits
-GSAP (ScrollTrigger, SplitText), Framer Motion (`motion`), Lenis, TanStack Query, Zod, MSW,
+GSAP (ScrollTrigger, SplitText), three.js, React Three Fiber, lottie-react, Framer Motion (`motion`), Lenis, TanStack Query, Zod, MSW,
 Phosphor icons, Tailwind CSS, and the Bricolage Grotesque, IBM Plex Sans and IBM Plex Mono fonts
 through Fontsource.

@@ -34,7 +34,7 @@ const Board = ({ text }: { text: string }) => (
         <span
           key={i}
           aria-hidden
-          className="flip-in grid h-13 w-9 place-items-center rounded-lg bg-void text-volt"
+          className="flip-in flex h-13 w-9 items-center justify-center leading-none rounded-lg bg-void text-volt"
           style={{ animationDelay: `${200 + i * 45}ms` }}
         >
           {c}
