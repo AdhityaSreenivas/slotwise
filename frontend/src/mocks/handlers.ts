@@ -168,6 +168,7 @@ function claim(d: Db, resourceId: string, start: string, end: string, user?: Moc
     .concat({ start, end } as Booking)
     .reduce((sum, b) => sum + (Date.parse(b.end) - Date.parse(b.start)) / 60_000, 0);
   if (minutes > r.rules.maxMinutesPerDay) throw rule('maxMinutesPerDay');
+  if (mine.some((b) => overlaps(b, start, end))) throw rule('twoPlacesAtOnce');
   return r;
 }
 const length = (start: string, end: string) => (Date.parse(end) - Date.parse(start)) / 60_000;
@@ -255,6 +256,7 @@ export const handlers = [
       role: 'student',
       strikes: 0,
       suspendedUntil: null,
+      emailVerified: true,
     };
     d.users.push(u);
     return [201, { user: publicUser(u), token: `mock-${u.id}` }];
@@ -315,7 +317,8 @@ export const handlers = [
     );
     if (b.status !== 'confirmed') throw new Fail(409, 'NOT_CANCELLABLE', 'Cannot cancel.');
     const lead = find(d.resources, b.resourceId).rules.lateCancelMinutes * 60_000;
-    const strikeAdded = Date.parse(b.start) - Date.now() < lead;
+    const justBooked = Date.now() - Date.parse(b.createdAt) < 5 * 60_000;
+    const strikeAdded = !justBooked && Date.parse(b.start) - Date.now() < lead;
     if (strikeAdded) u.strikes += 1;
     b.status = 'cancelled';
     return [200, { booking: b, strikeAdded }];
@@ -462,6 +465,10 @@ export const handlers = [
       notify(d, b.userId, 'booking_cancelled_by_admin', 'Booking cancelled', body.reason ?? '');
     log(d, staff, 'cancel_booking', 'booking', b.id, body.reason);
     return [200, { booking: b }];
+  }),
+  route('get', '/admin/blocks', ({ db: d, need }) => {
+    need('admin');
+    return [200, { blocks: d.blocks.filter((b) => b.end > new Date().toISOString()) }];
   }),
   route('post', '/admin/blocks', ({ db: d, body, need }) => {
     const admin = need('admin');

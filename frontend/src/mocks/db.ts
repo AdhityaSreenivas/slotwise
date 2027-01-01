@@ -98,6 +98,7 @@ export function seed(): Db {
     role,
     strikes: 0,
     suspendedUntil: null,
+    emailVerified: true,
     password: 'Demo@1234',
   });
   const users = [
@@ -148,7 +149,8 @@ export function seed(): Db {
   const inMinutes = (m: number) => new Date(Math.round(Date.now() / 60_000 + m) * 60_000);
   booking(db, 'r3', me, inMinutes(-2), 60); // check in is open
   booking(db, 'r4', me, inMinutes(-30), 60); // check in has closed
-  booking(db, 'r2', me, inMinutes(30), 60); // cancelling now is late
+  // Cancelling now is late. It was booked a while ago, so the five minutes of grace are over.
+  booking(db, 'r2', me, inMinutes(30), 60).createdAt = inMinutes(-120).toISOString();
   db.notices.push({
     id: 'n1',
     userId: 'u1',

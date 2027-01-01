@@ -290,6 +290,28 @@ button:not(:disabled) {
   }
 }
 
+/* The text behind an "i" button. The position comes from Info.tsx. */
+.info {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-void);
+  color: #fff;
+  box-shadow: var(--shadow-float);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: normal;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+}
+
 /* Landing */
 .drift {
   animation: drift 10s ease-in-out infinite alternate;

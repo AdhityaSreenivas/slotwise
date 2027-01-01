@@ -1,6 +1,6 @@
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { motion } from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAvailabilities, useResources } from '../api/hooks';
 import type { Resource } from '../api/schemas';
@@ -13,6 +13,17 @@ import { duration, outExpo } from '../styles/motion';
 const filters = (Object.keys(kinds) as Resource['type'][]).map((k) => [k, kinds[k].label] as const);
 let entered = false; // Cards stagger in on the first visit only.
 
+/** True once something has been loading for longer than a normal request takes. */
+function useSlow(loading: boolean) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const id = setTimeout(() => setSlow(true), 3000);
+    return () => clearTimeout(id);
+  }, [loading]);
+  return loading && slow;
+}
+
 export default function Browse() {
   const [kind, setKind] = useState<Resource['type']>('court');
   const resources = useResources();
@@ -21,6 +32,7 @@ export default function Browse() {
     list.map((r) => r.id),
     dateKey(),
   );
+  const waking = useSlow(resources.isPending);
   const first = !entered;
   if (resources.data) entered = true;
 
@@ -30,6 +42,12 @@ export default function Browse() {
       <div className="mb-6">
         <Pills label="Type" id="chip" value={kind} options={filters} onChange={setKind} />
       </div>
+      {waking && (
+        <p role="status" className="mb-6 rounded-card bg-sun p-5 font-semibold text-void">
+          Our free server was asleep and is waking up. This can take about a minute, only for the
+          first visitor.
+        </p>
+      )}
       {resources.isError && !resources.data && (
         <Empty text="The list did not load.">
           <Problem error={resources.error} />

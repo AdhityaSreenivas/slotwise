@@ -10,6 +10,7 @@ import { dayLabel, time } from '../lib/time';
 import { duration, outExpo, spring, still } from '../styles/motion';
 import { addToCalendar } from '../lib/calendar';
 import { kinds } from '../lib/kinds';
+import Info from './Info';
 import { CheckInWindow } from './Ticket';
 import { Button, buttonClass, Problem, Sheet } from './ui';
 
@@ -128,7 +129,13 @@ export default function BookingSheet({
             <Board text={time(book.data.start)} />
             <p className="font-semibold">{dayLabel(book.data.start)}</p>
             <div className="rounded-card bg-void/10 p-4 text-sm">
-              <p className="font-semibold">Use the 6-character code printed at the venue.</p>
+              <p className="font-semibold">
+                Use the 6-character code printed at the venue.
+                <Info label="the check-in code" more="remote-check-in">
+                  The code shows that you are really there. Without a check-in the slot goes to the
+                  next person 15 minutes after the start.
+                </Info>
+              </p>
               <CheckInWindow booking={book.data} />
             </div>
             <Link to="/me" className={`${buttonClass('dark')} w-full`}>
@@ -167,6 +174,10 @@ export default function BookingSheet({
               <p>
                 Your position: <span className="font-mono text-2xl">{join.data.position}</span>. If
                 the slot opens we tell you here, and you get 10 minutes to take it.
+                <Info label="the 10 minutes" more="silent-offer">
+                  The slot is held for you during that time, so nobody can be faster. If you do not
+                  answer, it goes to the next person and nobody has to wait for you.
+                </Info>
               </p>
               <Button className="w-full" onClick={onClose}>
                 Done
@@ -184,6 +195,12 @@ export default function BookingSheet({
               <p>
                 No problem. Join the waitlist and we offer it to you if it opens.
                 {slot.waitlistCount > 0 && ` ${slot.waitlistCount} already waiting.`}
+                {lost && (
+                  <Info label="who gets the slot" more="same-slot">
+                    The first booking that reaches our database gets the slot, and the database
+                    refuses every other one. Nobody can end up sharing it.
+                  </Info>
+                )}
               </p>
               <Problem error={join.error} />
               <Button className="w-full" pending={join.isPending} onClick={() => join.mutate(null)}>
@@ -217,6 +234,13 @@ export default function BookingSheet({
             </>
           ) : (
             <>
+              <p className="flex items-center font-semibold">
+                House rules
+                <Info label="the house rules" more="two-courts">
+                  They keep a few early birds from taking every evening slot. Booked by mistake?
+                  Cancel within 5 minutes and there is never a strike.
+                </Info>
+              </p>
               <ul className="space-y-2 text-sm">
                 {[
                   `You can hold ${rules.maxActivePerUser} bookings at a time.`,

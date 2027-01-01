@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { api } from '../api/client';
 import { one, useAvailabilities, useResources, useWrite } from '../api/hooks';
 import * as s from '../api/schemas';
+import Info from '../components/Info';
 import Select from '../components/Select';
 import { Button, Card, Field, Problem, Sheet, Skeleton, Title } from '../components/ui';
 import { dateKey, dayLabel, time } from '../lib/time';
@@ -107,7 +108,13 @@ function WalkIn({ resources, date }: { resources: s.Resource[]; date: string }) 
   return (
     <Card>
       <h2 className="mb-3 text-2xl">Walk-in entry</h2>
-      <p className="mb-3 text-sm text-muted">For people on the paper register.</p>
+      <p className="mb-3 text-sm text-muted">
+        For people on the paper register.
+        <Info label="walk-ins" more="paper">
+          Add them here, so that the app and the paper never give the same slot to two people. If
+          the slot is already booked in the app, the app wins.
+        </Info>
+      </p>
       <form onSubmit={submit} className="space-y-3">
         <Select label="Resource" value={resourceId} onChange={(e) => setChosen(e.target.value)}>
           {resources.map((r) => (
@@ -153,6 +160,10 @@ function Rotate({ resources }: { resources: s.Resource[] }) {
       <h2 className="text-2xl">Check in code</h2>
       <p className="text-sm text-muted">
         A new code replaces the old one at once. Print it and put it up at the venue.
+        <Info label="new codes" more="remote-check-in">
+          Do this when the code has been shared in a chat, or when the sheet is gone. Nobody can
+          look up the old code, not even staff.
+        </Info>
       </p>
       <Select
         label="Venue"

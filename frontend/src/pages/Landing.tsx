@@ -1,4 +1,4 @@
-import { CheckFat, Eyes, HandTap, Password, Timer } from '@phosphor-icons/react';
+import { ArrowRight, CheckFat, Eyes, HandTap, Password, Timer } from '@phosphor-icons/react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -8,7 +8,7 @@ import { Link } from 'react-router-dom';
 import { useAvailabilities, useResources } from '../api/hooks';
 import Hero3D from '../components/Hero3D';
 import Magnetic from '../components/Magnetic';
-import { Button, Rolling, Skeleton } from '../components/ui';
+import { Button, buttonClass, Rolling, Skeleton } from '../components/ui';
 import { dateKey } from '../lib/time';
 import { iconFor, kinds } from '../lib/kinds';
 import { photoFor, photos } from '../lib/photos';
@@ -54,7 +54,15 @@ const steps = [
   },
 ];
 
+const messy = [
+  ['Checking in from the hostel bed', 'remote-check-in'],
+  ['It rains, with four people booked', 'rain'],
+  ['Your turn, but you are in a lecture', 'silent-offer'],
+  ['The signal drops as you tap Book', 'lost-signal'],
+] as const;
+
 const tones = {
+  aqua: 'bg-aqua text-void',
   void: 'bg-void text-white',
   paper: 'bg-paper text-ink',
   electric: 'bg-electric text-white',
@@ -410,12 +418,17 @@ export default function Landing() {
     <div ref={root} className="overflow-x-clip bg-void text-white">
       <header className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-5 py-4 md:px-10">
         <span className="display text-2xl">Slotwise</span>
-        <Link
-          to="/login"
-          className="flex min-h-11 items-center rounded-full border border-white/30 px-5 font-semibold"
-        >
-          Sign in
-        </Link>
+        <div className="flex items-center gap-5">
+          <Link to="/about" className="flex min-h-11 items-center font-semibold">
+            About
+          </Link>
+          <Link
+            to="/login"
+            className="flex min-h-11 items-center rounded-full border border-white/30 px-5 font-semibold"
+          >
+            Sign in
+          </Link>
+        </div>
       </header>
       <main>
         <section className="relative flex h-svh min-h-[640px] flex-col overflow-hidden px-5 pt-24 pb-8 md:px-10 md:pt-28">
@@ -715,6 +728,42 @@ export default function Landing() {
           </div>
         </Block>
 
+        <Block tone="aqua">
+          <div className="grid items-start gap-10 md:grid-cols-[3fr_2fr]">
+            <div>
+              <h2 className="text-4xl md:text-7xl">Built for the messy days.</h2>
+              <p className="mt-5 max-w-xl text-xl">
+                Anyone can book a free court. We spent our time on the rest: no-shows, rain, paper
+                registers, shared codes and people who never open the app.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/edge-cases" className={buttonClass('dark')}>
+                  What could go wrong?
+                </Link>
+                <Link
+                  to="/about"
+                  className="inline-flex min-h-12 items-center rounded-full border-2 border-void px-6 font-semibold"
+                >
+                  About Slotwise
+                </Link>
+              </div>
+            </div>
+            <ul className="space-y-3">
+              {messy.map(([title, id]) => (
+                <li key={id}>
+                  <Link
+                    to={`/edge-cases#${id}`}
+                    className="flex min-h-14 items-center justify-between gap-4 rounded-card bg-void px-5 py-3 font-semibold text-white"
+                  >
+                    {title}
+                    <ArrowRight aria-hidden weight="bold" className="shrink-0 text-volt" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Block>
+
         <Block tone="electric" className="final text-center">
           <div className="relative text-[clamp(44px,11vw,160px)]">
             <p aria-hidden className="outline-text display">
@@ -728,9 +777,11 @@ export default function Landing() {
           <footer className="mt-20 flex flex-wrap justify-between gap-3 border-t border-white/30 pt-6 text-left text-sm">
             <p>Team Perfectionists: Adhitya Sreenivas S and Alshadh S</p>
             <p>Dev Duel, Elan and nVision 2027</p>
-            <Link to="/login" className="font-semibold underline">
-              Sign in
-            </Link>
+            <p className="flex gap-5 font-semibold underline">
+              <Link to="/about">About</Link>
+              <Link to="/edge-cases">Edge cases</Link>
+              <Link to="/login">Sign in</Link>
+            </p>
           </footer>
         </Block>
       </main>

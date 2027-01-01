@@ -7,6 +7,7 @@ export const user = z.object({
   role: z.enum(['student', 'staff', 'admin']),
   strikes: z.number(),
   suspendedUntil: z.string().nullable(),
+  emailVerified: z.boolean().default(true),
 });
 export const rules = z.object({
   maxAdvanceDays: z.number(),
@@ -101,6 +102,7 @@ export const errorBody = z.object({
   error: z.object({ code: z.string(), message: z.string(), details: z.unknown().optional() }),
 });
 
+export type Block = z.infer<typeof block>;
 export type User = z.infer<typeof user>;
 export type Resource = z.infer<typeof resource>;
 export type Slot = z.infer<typeof slot>;

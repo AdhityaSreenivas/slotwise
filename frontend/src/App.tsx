@@ -12,6 +12,8 @@ const AlertsPage = lazy(() => import('./pages/AlertsPage'));
 const Staff = lazy(() => import('./pages/Staff'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Profile = lazy(() => import('./pages/Profile'));
+const About = lazy(() => import('./pages/About'));
+const EdgeCases = lazy(() => import('./pages/EdgeCases'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -46,6 +48,8 @@ export default function App() {
           }
         />
         <Route path="/app" element={<Browse />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/edge-cases" element={<EdgeCases />} />
         <Route path="/r/:id" element={<ResourcePage />} />
         <Route
           path="/me"
